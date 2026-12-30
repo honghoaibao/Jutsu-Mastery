@@ -253,9 +253,9 @@ export function VfxPreviewViewport({
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'default',
     });
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -759,17 +759,27 @@ export function VfxPreviewViewport({
         }
         const state = gl.getSyncParameter(sync, gl.SYNC_STATUS);
         if (state === gl.UNSIGNALED) {
-          timerId = window.setTimeout(poll, 4);
+          timerId = window.setTimeout(poll, 16);
         } else {
           gl.deleteSync(sync);
-          timerId = window.setTimeout(cb, 20);
+          timerId = window.setTimeout(cb, 80);
         }
       };
-      timerId = window.setTimeout(poll, 4);
+      timerId = window.setTimeout(poll, 16);
     };
+
+    let inViewport = true;
+    let pageVisible = typeof document !== 'undefined' ? !document.hidden : true;
+    let hasDrawnOnce = false;
 
     const tick = () => {
       if (disposed) return;
+      if (hasDrawnOnce && (!inViewport || !pageVisible)) {
+        renderBusy = false;
+        return;
+      }
+      hasDrawnOnce = true;
+
       const now = performance.now();
       const dt = Math.min(0.05, (now - lastClockTs) / 1000);
       lastClockTs = now;
@@ -796,7 +806,7 @@ export function VfxPreviewViewport({
         if (rt.simTime >= dur) {
           rt.simTime = p.loop ? rt.simTime % dur : dur;
         }
-        if (p.onTimeTick && now - lastEmitTs > 45) {
+        if (p.onTimeTick && now - lastEmitTs > 50) {
           lastEmitTs = now;
           p.onTimeTick(rt.simTime, dur);
         }
@@ -806,10 +816,10 @@ export function VfxPreviewViewport({
       controls.update();
       renderer.render(scene, camera);
 
-      const shouldLoop = p.playing || Boolean(rt?.transitionActive);
+      const shouldLoop = inViewport && pageVisible && (p.playing || Boolean(rt?.transitionActive));
       if (isSoftwareGl) {
         renderBusy = false;
-        if (shouldLoop || renderDirty) {
+        if ((shouldLoop || renderDirty) && inViewport && pageVisible) {
           renderDirty = false;
           renderBusy = true;
           afterDraw(() => {
@@ -823,6 +833,10 @@ export function VfxPreviewViewport({
 
     const requestRender = () => {
       if (disposed) return;
+      if (hasDrawnOnce && (!inViewport || !pageVisible)) {
+        renderDirty = true;
+        return;
+      }
       if (isSoftwareGl) {
         if (renderBusy) {
           renderDirty = true;
@@ -837,6 +851,33 @@ export function VfxPreviewViewport({
         rafId = requestAnimationFrame(tick);
       }
     };
+
+    const onVisibilityChange = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible && inViewport) {
+        lastClockTs = performance.now();
+        requestRender();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              const visible = entries.some((e) => e.isIntersecting);
+              if (visible !== inViewport) {
+                inViewport = visible;
+                if (inViewport && pageVisible) {
+                  lastClockTs = performance.now();
+                  requestRender();
+                }
+              }
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    io?.observe(container);
 
     runtimeRef.current = {
       simTime: 0.32,
@@ -872,6 +913,8 @@ export function VfxPreviewViewport({
       cancelAnimationFrame(rafId);
       clearTimeout(timerId);
       ro.disconnect();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       controls.removeEventListener('change', handleControlChange);
       controls.dispose();
       domCanvas.removeEventListener('webglcontextlost', onContextLost);

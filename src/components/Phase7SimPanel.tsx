@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   PHASE7_EXAMS,
   PHASE7_NPCS,
@@ -10,26 +10,47 @@ import {
 } from '../data/phase7Logic';
 import { RANK_NAMES } from '../data/jutsusCatalog';
 
-function NpcFaceAvatar({ src, alt, accentHex }: { src: string; alt: string; accentHex: string }) {
+const npcAvatarCache = new Map<string, HTMLImageElement>();
+
+function drawNpcFace(canvas: HTMLCanvasElement, img: HTMLImageElement) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = false;
+  const uvBase = img.naturalWidth >= 256 ? 128 : 64;
+  const s = img.naturalWidth / uvBase;
+  ctx.drawImage(img, 8 * s, 8 * s, 8 * s, 8 * s, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 40 * s, 8 * s, 8 * s, 8 * s, 0, 0, canvas.width, canvas.height);
+}
+
+const NpcFaceAvatar = memo(function NpcFaceAvatar({
+  src,
+  alt,
+  accentHex,
+}: {
+  src: string;
+  alt: string;
+  accentHex: string;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const cached = npcAvatarCache.get(src);
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      drawNpcFace(canvas, cached);
+      return;
+    }
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.imageSmoothingEnabled = false;
-      const uvBase = img.naturalWidth >= 256 ? 128 : 64;
-      const s = img.naturalWidth / uvBase;
-      ctx.drawImage(img, 8 * s, 8 * s, 8 * s, 8 * s, 0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 40 * s, 8 * s, 8 * s, 8 * s, 0, 0, canvas.width, canvas.height);
+      npcAvatarCache.set(src, img);
+      if (canvasRef.current) drawNpcFace(canvasRef.current, img);
     };
     img.onerror = () => {
+      if (!ctx) return;
       ctx.fillStyle = accentHex;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     };
@@ -47,7 +68,7 @@ function NpcFaceAvatar({ src, alt, accentHex }: { src: string; alt: string; acce
       style={{ imageRendering: 'pixelated' }}
     />
   );
-}
+});
 
 interface Phase7SimPanelProps {
   onOpenEntity?: (entityId: string) => void;

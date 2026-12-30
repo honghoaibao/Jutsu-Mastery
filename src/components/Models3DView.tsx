@@ -591,6 +591,7 @@ export function Models3DView({ initialGeoId }: Models3DViewProps) {
                         alt=""
                         referrerPolicy="no-referrer"
                         loading="lazy"
+                        decoding="async"
                         className="w-8 h-8 object-contain pixelated"
                       />
                     ) : (

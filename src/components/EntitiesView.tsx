@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -58,7 +58,19 @@ const NPC_SERVICES: Record<string, { headline: string; details: Array<{ label: s
   },
 };
 
-function EntityFaceAvatar({
+const avatarImageCache = new Map<string, HTMLImageElement>();
+
+function drawFaceToCanvas(canvas: HTMLCanvasElement, img: HTMLImageElement, uvWidth: number) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = false;
+  const s = img.naturalWidth / Math.max(1, uvWidth);
+  ctx.drawImage(img, 8 * s, 8 * s, 8 * s, 8 * s, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 40 * s, 8 * s, 8 * s, 8 * s, 0, 0, canvas.width, canvas.height);
+}
+
+const EntityFaceAvatar = memo(function EntityFaceAvatar({
   skinUrl,
   alt,
   accentHex,
@@ -77,17 +89,17 @@ function EntityFaceAvatar({
     if (!skinUrl) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const cached = avatarImageCache.get(skinUrl);
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      drawFaceToCanvas(canvas, cached, uvWidth);
+      return;
+    }
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.imageSmoothingEnabled = false;
-      const s = img.naturalWidth / Math.max(1, uvWidth);
-      ctx.drawImage(img, 8 * s, 8 * s, 8 * s, 8 * s, 0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 40 * s, 8 * s, 8 * s, 8 * s, 0, 0, canvas.width, canvas.height);
+      avatarImageCache.set(skinUrl, img);
+      if (canvasRef.current) drawFaceToCanvas(canvasRef.current, img, uvWidth);
     };
     img.src = skinUrl;
   }, [skinUrl, uvWidth]);
@@ -114,7 +126,7 @@ function EntityFaceAvatar({
       style={{ imageRendering: 'pixelated' }}
     />
   );
-}
+});
 
 interface EntitiesViewProps {
   initialEntityId?: string | null;
@@ -127,8 +139,8 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
     initialEntityId ?? allEntities.find((e) => e.id === 'white_zetsu')?.id ?? allEntities[0]?.id ?? ''
   );
   const [animId, setAnimId] = useState<string>('animation.naruto_player.idle');
-  const [playing, setPlaying] = useState(true);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [wireframe, setWireframe] = useState(false);
   const [copiedCmd, setCopiedCmd] = useState(false);
 
@@ -331,7 +343,12 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
                       <button
                         key={clip.id}
                         type="button"
-                        onClick={() => setAnimId(clip.id)}
+                        onClick={() => {
+                          setAnimId(clip.id);
+                          if (clip.id !== 'animation.naruto_player.idle') {
+                            setPlaying(true);
+                          }
+                        }}
                         className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                           animId === clip.id
                             ? 'bg-[#E14D2A] text-white'
@@ -582,7 +599,9 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
                   <div className="w-28 h-28 checker-bg rounded border border-[#2B3748] flex items-center justify-center p-2 shrink-0">
                     <img
                       src={selected.skinUrl}
-                      alt={`Skin UV 64x64 của ${selected.displayNameVi}`}
+                      alt={`Skin UV 256x256 của ${selected.displayNameVi}`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain pixelated"
                     />
                   </div>

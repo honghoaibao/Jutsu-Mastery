@@ -1,0 +1,31 @@
+import { VFX_CATALOG } from './vfxCatalog';
+
+export const SITE_SUMMARY = {
+  version: '1.11.0',
+  previousVersion: '1.10.0',
+  phaseNumber: 7,
+  totalPhases: 12,
+  jsonCount: 252,
+  jsCount: 33,
+  importCount: 161,
+  totalJutsus: 52,
+  mcaddonFile: '/downloads/naruto_shippuden_bedrock_26_10_v1_11_0.mcaddon',
+  mcaddonSizeBytes: 994390,
+  bpMcpackFile: '/downloads/naruto_shippuden_bp_v1_11_0.mcpack',
+  bpMcpackSizeBytes: 238599,
+  rpMcpackFile: '/downloads/naruto_shippuden_rp_v1_11_0.mcpack',
+  rpMcpackSizeBytes: 747813,
+  sourceZipFile: '/downloads/naruto_shippuden_bedrock_26_10_v1_11_0_source.zip',
+  sourceZipSizeBytes: 996210,
+  counts: {
+    textures: 111,
+    items: 78,
+    models: 31,
+    entities: 8,
+    animations: 187,
+    controllers: 10,
+    attachables: 51,
+    historyVersions: 5,
+    vfx: VFX_CATALOG.length,
+  },
+} as const;

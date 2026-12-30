@@ -172,6 +172,7 @@ export function ItemsView({ onOpenModel }: ItemsViewProps) {
                           alt={item.displayNameVi}
                           referrerPolicy="no-referrer"
                           loading="lazy"
+                          decoding="async"
                           className="w-9 h-9 object-contain pixelated"
                         />
                       ) : (

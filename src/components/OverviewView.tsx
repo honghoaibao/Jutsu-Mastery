@@ -1,9 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { Download, ExternalLink, FileArchive, CheckCircle2, ArrowRight, Image as ImageIcon, Package, Box, Film, History, Sparkles, Users, BookOpen } from 'lucide-react';
-import bundleData from '../data/generatedBundle.json';
-import assetsData from '../data/generatedAssets.json';
+import { SITE_SUMMARY } from '../data/siteSummary';
 import { ROADMAP_PHASES } from '../data/jutsusCatalog';
-import { VFX_CATALOG } from '../data/vfxCatalog';
 import { downloadPackFile } from '../utils/downloadFile';
 
 interface OverviewViewProps {
@@ -60,10 +58,10 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
         <div className="lg:col-span-8 bg-[#131922] border border-[#1F2937] rounded-lg p-6 md:p-8 flex flex-col justify-between">
           <div>
             <p className="text-xs text-slate-400 mb-2">
-              Giai đoạn {bundleData.phaseNumber} hoàn tất · Nâng cấp từ v{bundleData.previousVersion} lên v{bundleData.version} · Minecraft Bedrock 26.10
+              Giai đoạn {SITE_SUMMARY.phaseNumber} hoàn tất · Nâng cấp từ v{SITE_SUMMARY.previousVersion} lên v{SITE_SUMMARY.version} · Minecraft Bedrock 26.10
             </p>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-50 leading-tight max-w-2xl" style={{ textWrap: 'balance' }}>
-              Naruto Shippuden Add-on v{bundleData.version}
+              Naruto Shippuden Add-on v{SITE_SUMMARY.version}
             </h1>
             <p className="mt-3 text-sm md:text-[15px] text-slate-300 leading-relaxed max-w-2xl">
               Đã đóng gói sạch chuẩn Minecraft Bedrock: gói gộp <span className="font-mono text-slate-100">.mcaddon</span> (chỉ gồm <span className="font-mono text-slate-100">Naruto_BP</span> và <span className="font-mono text-slate-100">Naruto_RP</span> ở gốc) cùng 2 gói <span className="font-mono text-slate-100">.mcpack</span> tách rời để nhập trực tiếp trên mọi thiết bị.
@@ -72,14 +70,14 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
 
           <div className="mt-6 flex flex-wrap items-center gap-2.5">
             <a
-              href={bundleData.mcaddonFile}
-              download={bundleData.mcaddonFile.split('/').pop()}
+              href={SITE_SUMMARY.mcaddonFile}
+              download={SITE_SUMMARY.mcaddonFile.split('/').pop()}
               onClick={(e) =>
                 handleDownload(
                   e,
                   'mcaddon',
-                  bundleData.mcaddonFile,
-                  bundleData.mcaddonFile.split('/').pop() ?? `naruto_v${bundleData.version}.mcaddon`
+                  SITE_SUMMARY.mcaddonFile,
+                  SITE_SUMMARY.mcaddonFile.split('/').pop() ?? `naruto_v${SITE_SUMMARY.version}.mcaddon`
                 )
               }
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#E14D2A] hover:bg-[#c94121] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -87,17 +85,17 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
               <Download className="w-4 h-4" />
               {downloadingKey === 'mcaddon'
                 ? 'Đang tải .mcaddon...'
-                : `Tải .mcaddon (${formatKb(bundleData.mcaddonSizeBytes)})`}
+                : `Tải .mcaddon (${formatKb(SITE_SUMMARY.mcaddonSizeBytes)})`}
             </a>
             <a
-              href={bundleData.bpMcpackFile}
-              download={bundleData.bpMcpackFile.split('/').pop()}
+              href={SITE_SUMMARY.bpMcpackFile}
+              download={SITE_SUMMARY.bpMcpackFile.split('/').pop()}
               onClick={(e) =>
                 handleDownload(
                   e,
                   'bp',
-                  bundleData.bpMcpackFile,
-                  bundleData.bpMcpackFile.split('/').pop() ?? `naruto_bp_v${bundleData.version}.mcpack`
+                  SITE_SUMMARY.bpMcpackFile,
+                  SITE_SUMMARY.bpMcpackFile.split('/').pop() ?? `naruto_bp_v${SITE_SUMMARY.version}.mcpack`
                 )
               }
               className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-md border border-[#2B3748] bg-[#18202C] hover:bg-[#1F2937] text-slate-100 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -105,17 +103,17 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
               <Download className="w-4 h-4 text-[#F97352]" />
               {downloadingKey === 'bp'
                 ? 'Đang tải BP...'
-                : `BP .mcpack (${formatKb(bundleData.bpMcpackSizeBytes)})`}
+                : `BP .mcpack (${formatKb(SITE_SUMMARY.bpMcpackSizeBytes)})`}
             </a>
             <a
-              href={bundleData.rpMcpackFile}
-              download={bundleData.rpMcpackFile.split('/').pop()}
+              href={SITE_SUMMARY.rpMcpackFile}
+              download={SITE_SUMMARY.rpMcpackFile.split('/').pop()}
               onClick={(e) =>
                 handleDownload(
                   e,
                   'rp',
-                  bundleData.rpMcpackFile,
-                  bundleData.rpMcpackFile.split('/').pop() ?? `naruto_rp_v${bundleData.version}.mcpack`
+                  SITE_SUMMARY.rpMcpackFile,
+                  SITE_SUMMARY.rpMcpackFile.split('/').pop() ?? `naruto_rp_v${SITE_SUMMARY.version}.mcpack`
                 )
               }
               className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-md border border-[#2B3748] bg-[#18202C] hover:bg-[#1F2937] text-slate-100 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -123,17 +121,17 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
               <Download className="w-4 h-4 text-[#F97352]" />
               {downloadingKey === 'rp'
                 ? 'Đang tải RP...'
-                : `RP .mcpack (${formatKb(bundleData.rpMcpackSizeBytes)})`}
+                : `RP .mcpack (${formatKb(SITE_SUMMARY.rpMcpackSizeBytes)})`}
             </a>
             <a
-              href={bundleData.sourceZipFile}
-              download={bundleData.sourceZipFile.split('/').pop()}
+              href={SITE_SUMMARY.sourceZipFile}
+              download={SITE_SUMMARY.sourceZipFile.split('/').pop()}
               onClick={(e) =>
                 handleDownload(
                   e,
                   'zip',
-                  bundleData.sourceZipFile,
-                  bundleData.sourceZipFile.split('/').pop() ?? `naruto_source_v${bundleData.version}.zip`
+                  SITE_SUMMARY.sourceZipFile,
+                  SITE_SUMMARY.sourceZipFile.split('/').pop() ?? `naruto_source_v${SITE_SUMMARY.version}.zip`
                 )
               }
               className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-md border border-[#2B3748] bg-[#18202C] hover:bg-[#1F2937] text-slate-200 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -167,7 +165,7 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-slate-200 truncate">BP + RP Icon 256px</p>
-                <p className="text-xs text-slate-400 font-mono">v{bundleData.version} · 26.10</p>
+                <p className="text-xs text-slate-400 font-mono">v{SITE_SUMMARY.version} · 26.10</p>
               </div>
             </div>
           </div>
@@ -186,10 +184,10 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
 
       <section className="grid grid-cols-2 lg:grid-cols-4 border border-[#1F2937] rounded-lg bg-[#131922] divide-y lg:divide-y-0 lg:divide-x divide-[#1F2937]">
         {[
-          { label: 'Tổng Nhẫn thuật', value: `${bundleData.totalJutsus}`, sub: '6 NPC + White Zetsu mới' },
-          { label: 'Tệp Script JS', value: `${bundleData.jsCount}`, sub: `${bundleData.importCount} import hợp lệ` },
-          { label: 'Tệp JSON', value: `${bundleData.jsonCount}`, sub: '0 lỗi cú pháp' },
-          { label: 'Dung lượng .mcaddon', value: formatKb(bundleData.mcaddonSizeBytes), sub: 'BP + RP sạch ở gốc' },
+          { label: 'Tổng Nhẫn thuật', value: `${SITE_SUMMARY.totalJutsus}`, sub: '6 NPC + White Zetsu mới' },
+          { label: 'Tệp Script JS', value: `${SITE_SUMMARY.jsCount}`, sub: `${SITE_SUMMARY.importCount} import hợp lệ` },
+          { label: 'Tệp JSON', value: `${SITE_SUMMARY.jsonCount}`, sub: '0 lỗi cú pháp' },
+          { label: 'Dung lượng .mcaddon', value: formatKb(SITE_SUMMARY.mcaddonSizeBytes), sub: 'BP + RP sạch ở gốc' },
         ].map((stat) => (
           <div key={stat.label} className="p-5">
             <p className="text-xs text-slate-400">{stat.label}</p>
@@ -206,14 +204,14 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { id: 'entities' as const, label: 'Thực thể & NPC', count: `${assetsData.summary.entities} mẫu`, sub: '6 NPC, White Zetsu & Edo 3D', icon: Users },
-            { id: 'textures' as const, label: 'Texture', count: `${assetsData.summary.textures} ảnh`, sub: 'Gồm 12 skin & VFX entity', icon: ImageIcon },
-            { id: 'items' as const, label: 'Vật phẩm', count: `${assetsData.summary.items} mục`, sub: 'Chỉ số & lệnh /give', icon: Package },
-            { id: 'models' as const, label: 'Mô hình 3D', count: `${assetsData.summary.models} mẫu`, sub: 'Xem xoay .geo.json', icon: Box },
-            { id: 'animations' as const, label: 'Animation', count: `${assetsData.summary.animations} clip`, sub: 'Phát trực tiếp trên rig', icon: Film },
-            { id: 'vfx' as const, label: 'Hiệu ứng 3D', count: `${VFX_CATALOG.length} hiệu ứng`, sub: 'Hạt, chiêu thức & SFX', icon: Sparkles },
-            { id: 'jutsus' as const, label: 'Nhẫn thuật', count: `${bundleData.totalJutsus} chiêu`, sub: '5 nguyên tố & Huyết kế', icon: BookOpen },
-            { id: 'history' as const, label: 'Lịch sử', count: `${assetsData.summary.historyVersions} bản`, sub: 'Thư mục /history/', icon: History },
+            { id: 'entities' as const, label: 'Thực thể & NPC', count: `${SITE_SUMMARY.counts.entities} mẫu`, sub: '6 NPC, White Zetsu & Edo 3D', icon: Users },
+            { id: 'textures' as const, label: 'Texture', count: `${SITE_SUMMARY.counts.textures} ảnh`, sub: 'Gồm 12 skin & VFX entity', icon: ImageIcon },
+            { id: 'items' as const, label: 'Vật phẩm', count: `${SITE_SUMMARY.counts.items} mục`, sub: 'Chỉ số & lệnh /give', icon: Package },
+            { id: 'models' as const, label: 'Mô hình 3D', count: `${SITE_SUMMARY.counts.models} mẫu`, sub: 'Xem xoay .geo.json', icon: Box },
+            { id: 'animations' as const, label: 'Animation', count: `${SITE_SUMMARY.counts.animations} clip`, sub: 'Phát trực tiếp trên rig', icon: Film },
+            { id: 'vfx' as const, label: 'Hiệu ứng 3D', count: `${SITE_SUMMARY.counts.vfx} hiệu ứng`, sub: 'Hạt, chiêu thức & SFX', icon: Sparkles },
+            { id: 'jutsus' as const, label: 'Nhẫn thuật', count: `${SITE_SUMMARY.totalJutsus} chiêu`, sub: '5 nguyên tố & Huyết kế', icon: BookOpen },
+            { id: 'history' as const, label: 'Lịch sử', count: `${SITE_SUMMARY.counts.historyVersions} bản`, sub: 'Thư mục /history/', icon: History },
           ].map((card) => {
             const Icon = card.icon;
             return (
@@ -236,7 +234,7 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-slate-100 mb-4">Nội dung chính Giai đoạn {bundleData.phaseNumber}</h2>
+        <h2 className="text-lg font-semibold text-slate-100 mb-4">Nội dung chính Giai đoạn {SITE_SUMMARY.phaseNumber}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {highlights.map((item) => (
             <div key={item.title} className="bg-[#131922] border border-[#1F2937] rounded-lg p-5">
@@ -250,7 +248,7 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
       <section>
         <div className="flex items-center justify-between gap-4 mb-4">
           <h2 className="text-lg font-semibold text-slate-100">Lộ trình 12 Giai đoạn</h2>
-          <span className="text-xs text-slate-400 font-mono tabular-nums">{bundleData.phaseNumber} / 12 hoàn tất</span>
+          <span className="text-xs text-slate-400 font-mono tabular-nums">{SITE_SUMMARY.phaseNumber} / {SITE_SUMMARY.totalPhases} hoàn tất</span>
         </div>
         <div className="bg-[#131922] border border-[#1F2937] rounded-lg overflow-hidden">
           <div className="overflow-x-auto">

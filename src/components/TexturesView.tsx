@@ -202,6 +202,7 @@ export function TexturesView() {
                         alt={tex.name}
                         referrerPolicy="no-referrer"
                         loading="lazy"
+                        decoding="async"
                         className="max-h-full max-w-full object-contain pixelated"
                       />
                     </div>

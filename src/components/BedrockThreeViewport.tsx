@@ -758,12 +758,12 @@ export function BedrockThreeViewport({
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
-      powerPreference: 'high-performance',
+      powerPreference: 'default',
       alpha: false,
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.shadowMap.enabled = false;
     renderer.setSize(mount.clientWidth || 640, height);
     mount.appendChild(renderer.domElement);
@@ -930,7 +930,7 @@ export function BedrockThreeViewport({
       const gl = renderer.getContext() as WebGL2RenderingContext;
       const sync = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
       if (!sync) {
-        timerId = window.setTimeout(cb, 20);
+        timerId = window.setTimeout(cb, 80);
         return;
       }
       gl.flush();
@@ -941,21 +941,30 @@ export function BedrockThreeViewport({
         }
         const state = gl.getSyncParameter(sync, gl.SYNC_STATUS);
         if (state === gl.UNSIGNALED) {
-          timerId = window.setTimeout(poll, 4);
+          timerId = window.setTimeout(poll, 16);
         } else {
           gl.deleteSync(sync);
-          timerId = window.setTimeout(cb, 20);
+          timerId = window.setTimeout(cb, 80);
         }
       };
-      timerId = window.setTimeout(poll, 4);
+      timerId = window.setTimeout(poll, 16);
     };
 
     let renderBusy = false;
     let renderDirty = false;
     let userOrbiting = false;
+    let inViewport = true;
+    let pageVisible = typeof document !== 'undefined' ? !document.hidden : true;
+    let hasDrawnOnce = false;
 
     const tick = () => {
       if (disposed) return;
+      if (hasDrawnOnce && (!inViewport || !pageVisible)) {
+        renderBusy = false;
+        return;
+      }
+      hasDrawnOnce = true;
+
       const now = performance.now();
       const dt = Math.min(0.05, (now - lastClockTs) / 1000);
       lastClockTs = now;
@@ -992,7 +1001,7 @@ export function BedrockThreeViewport({
               }
             }
           }
-          if (p.onTimeTick && now - lastEmitTs > 32) {
+          if (p.onTimeTick && now - lastEmitTs > 45) {
             lastEmitTs = now;
             p.onTimeTick(ctxObj.animTime, dur);
           }
@@ -1006,15 +1015,17 @@ export function BedrockThreeViewport({
       renderer.render(scene, camera);
 
       const shouldLoop =
-        (p.mode === 'rig' && p.playing) ||
-        (p.autoRotate && !isSoftwareGl) ||
-        Boolean(ctxObj?.transitionActive) ||
-        (changed && !isSoftwareGl && userOrbiting);
+        inViewport &&
+        pageVisible &&
+        ((p.mode === 'rig' && p.playing) ||
+          (p.autoRotate && !isSoftwareGl) ||
+          Boolean(ctxObj?.transitionActive) ||
+          (changed && !isSoftwareGl && userOrbiting));
 
       const done = () => {
         renderBusy = false;
         if (disposed) return;
-        if (renderDirty || shouldLoop) {
+        if ((renderDirty || shouldLoop) && inViewport && pageVisible) {
           renderDirty = false;
           if (isSoftwareGl && shouldLoop) afterDraw(tick);
           else rafId = requestAnimationFrame(tick);
@@ -1027,6 +1038,10 @@ export function BedrockThreeViewport({
 
     const requestRender = () => {
       if (disposed) return;
+      if (hasDrawnOnce && (!inViewport || !pageVisible)) {
+        renderDirty = true;
+        return;
+      }
       if (renderBusy) {
         renderDirty = true;
         return;
@@ -1034,6 +1049,33 @@ export function BedrockThreeViewport({
       renderBusy = true;
       rafId = requestAnimationFrame(tick);
     };
+
+    const onVisibilityChange = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible && inViewport) {
+        lastClockTs = performance.now();
+        requestRender();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              const visible = entries.some((e) => e.isIntersecting);
+              if (visible !== inViewport) {
+                inViewport = visible;
+                if (inViewport && pageVisible) {
+                  lastClockTs = performance.now();
+                  requestRender();
+                }
+              }
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    io?.observe(mount);
 
     controls.addEventListener('change', requestRender);
     controls.addEventListener('start', () => {
@@ -1080,6 +1122,8 @@ export function BedrockThreeViewport({
     return () => {
       disposed = true;
       ro.disconnect();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       cancelAnimationFrame(rafId);
       clearTimeout(timerId);
       renderer.domElement.removeEventListener('webglcontextlost', onLost);
