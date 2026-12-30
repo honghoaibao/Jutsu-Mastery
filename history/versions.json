@@ -1,0 +1,75 @@
+[
+  {
+    "version": "1.11.0",
+    "phase": "Giai đoạn 7",
+    "date": "2026-12-29",
+    "title": "6 NPC Đồng minh, Shop Ryo, Nhiệm vụ D–S, Kỳ thi & White Zetsu",
+    "status": "current",
+    "ref": "v1.11.0 (Workspace)",
+    "tags": ["Tính năng", "Tài nguyên", "Đóng gói"],
+    "summary": "Nâng cấp từ v1.10.0 lên v1.11.0 với 6 NPC Làng Lá, Shop Ryo Tenten/Ichiraku, 12 nhiệm vụ hạng D–S, Kỳ thi Chunin/Jonin, quái naruto:white_zetsu phân tách <=40% HP và 7 skin 64×64 mới.",
+    "metrics": {
+      "jutsus": 52,
+      "items": 78,
+      "models": 22,
+      "textures": 110
+    },
+    "file": "v1.11.0.md"
+  },
+  {
+    "version": "1.10.0",
+    "phase": "Giai đoạn 6",
+    "date": "2026-12-28",
+    "title": "Huyết Kế, Susanoo 4 biến thể, Edo Tensei, Tiên Nhân & Bát Môn",
+    "status": "released",
+    "ref": "v1.10.0 (Workspace)",
+    "tags": ["Tính năng", "Tài nguyên", "Sửa lỗi", "Đóng gói"],
+    "summary": "Nâng cấp từ v1.9.0 lên v1.10.0 với 26 nhẫn thuật mới (tổng 52 chiêu), entity naruto:edo_ninja, 6 particle mới và giữ nguyên UUID/Dynamic Property keys.",
+    "metrics": {
+      "jutsus": 52,
+      "items": 78,
+      "models": 22,
+      "textures": 100
+    },
+    "file": "v1.10.0.md"
+  },
+  {
+    "version": "1.9.0",
+    "phase": "Giai đoạn 4–5",
+    "date": "2026-12-28",
+    "title": "Nâng cấp Combat 14 vũ khí, Animation & Kho tài nguyên đầy đủ",
+    "status": "released",
+    "ref": "commit e4f4c66",
+    "tags": ["Tính năng", "Tài nguyên", "Đóng gói"],
+    "summary": "Trích xuất gói v1.9.0 vào gốc kho Git (332 tệp thay đổi) với đầy đủ 78 vật phẩm, 22 mô hình 3D, 51 attachable, 5 tệp animation và 26 chiêu cơ bản.",
+    "metrics": {
+      "jutsus": 26,
+      "items": 78,
+      "models": 22,
+      "textures": 98
+    },
+    "file": "v1.9.0.md"
+  },
+  {
+    "version": "1.4.0",
+    "phase": "Trung gian v4",
+    "date": "2026-12-28",
+    "title": "Đồng bộ gói nén naruto_shippuden_bedrock_26_10-v4.zip",
+    "status": "archived",
+    "ref": "commit 0ca5d3e",
+    "tags": ["Đóng gói"],
+    "summary": "Giải nén 44 tệp nguồn (+8.778 dòng) từ bản nén v4 vào gốc repository và dọn bỏ file nén rời sau khi đồng bộ.",
+    "file": "v1.4.0.md"
+  },
+  {
+    "version": "1.0.3",
+    "phase": "Giai đoạn 3",
+    "date": "2026-12-28",
+    "title": "Hệ thống 12 Gia Tộc & Sửa icon pack PNG 24-bit RGB",
+    "status": "archived",
+    "ref": "HUONG_DAN_CAI_DAT.txt (cũ)",
+    "tags": ["Tính năng", "Sửa lỗi", "Đóng gói"],
+    "summary": "Sửa lỗi pack_icon.png sang chuẩn 24-bit RGB 256×256 không alpha và hoàn thiện hệ thống 12 gia tộc với Gacha tỉ lệ 100% cùng UI cộng điểm SP.",
+    "file": "v1.0.3.md"
+  }
+]

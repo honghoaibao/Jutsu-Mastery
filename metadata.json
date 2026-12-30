@@ -1,0 +1,6 @@
+{
+  "name": "Naruto Shippuden Bedrock — Giai đoạn 6 (v1.10.0)",
+  "description": "Gói Add-on Minecraft Bedrock 26.10 Giai đoạn 6: Huyết Kế Giới Hạn, Susanoo 4 cấp & 4 biến thể, Uế Thổ Chuyển Sinh, Tiên Nhân Thuật, Bát Môn Độn Giáp và 52 Nhẫn thuật.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

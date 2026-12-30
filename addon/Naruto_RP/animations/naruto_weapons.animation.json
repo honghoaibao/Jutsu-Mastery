@@ -1,0 +1,552 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.naruto_weapon_heavy.first_person": {
+      "loop": true,
+      "bones": {
+        "hold_root": {
+          "position": [
+            "c.item_slot == 'off_hand' ? 1.5 : -1.5",
+            2,
+            -2.5
+          ],
+          "rotation": [
+            -12,
+            "c.item_slot == 'off_hand' ? 8 : -8",
+            0
+          ],
+          "scale": 0.72
+        }
+      }
+    },
+    "animation.naruto_weapon_heavy.third_person": {
+      "loop": true,
+      "bones": {
+        "hold_root": {
+          "position": [
+            0,
+            0.5,
+            -1.5
+          ],
+          "rotation": [
+            12,
+            0,
+            0
+          ],
+          "scale": 0.85
+        }
+      }
+    },
+    "animation.naruto_weapon_heavy.idle": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "item_mesh": {
+          "rotation": [
+            "math.sin(q.life_time * 95) * 2.5",
+            0,
+            "math.cos(q.life_time * 75) * 1.5"
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_heavy.sprint": {
+      "loop": true,
+      "animation_length": 0.56,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            "-0.8 + math.abs(math.sin(q.anim_time * 642.857)) * 0.35",
+            2.2
+          ],
+          "rotation": [
+            "-48 + math.sin(q.anim_time * 642.857) * 4",
+            0,
+            10
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_heavy.sneak": {
+      "loop": true,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            -1.2,
+            -1
+          ],
+          "rotation": [
+            22,
+            -12,
+            6
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_heavy.attack": {
+      "loop": false,
+      "animation_length": 0.3,
+      "bones": {
+        "item_mesh": {
+          "rotation": {
+            "0.0": [
+              -38,
+              -14,
+              8
+            ],
+            "0.1": [
+              58,
+              22,
+              -12
+            ],
+            "0.3": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.naruto_weapon_heavy.use": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            2.2,
+            -1.8
+          ],
+          "rotation": [
+            "24 + math.sin(q.life_time * 220) * 3",
+            -16,
+            12
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_kunai.first_person": {
+      "loop": true,
+      "bones": {
+        "hold_root": {
+          "position": [
+            "c.item_slot == 'off_hand' ? 1.0 : -1.0",
+            1.8,
+            -1.5
+          ],
+          "rotation": [
+            4,
+            "c.item_slot == 'off_hand' ? 10 : -10",
+            0
+          ],
+          "scale": 0.68
+        }
+      }
+    },
+    "animation.naruto_weapon_kunai.third_person": {
+      "loop": true,
+      "bones": {
+        "hold_root": {
+          "position": [
+            0,
+            0.2,
+            -0.5
+          ],
+          "rotation": [
+            10,
+            0,
+            0
+          ],
+          "scale": 0.78
+        }
+      }
+    },
+    "animation.naruto_weapon_kunai.idle": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "item_mesh": {
+          "rotation": [
+            "math.sin(q.life_time * 130) * 3.5",
+            0,
+            "math.cos(q.life_time * 95) * 2.0"
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_kunai.sprint": {
+      "loop": true,
+      "animation_length": 0.56,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            "-0.45 + math.abs(math.sin(q.anim_time * 642.857)) * 0.25",
+            1.4
+          ],
+          "rotation": [
+            "-62 + math.sin(q.anim_time * 642.857) * 5",
+            0,
+            "math.cos(q.anim_time * 642.857) * 3"
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_kunai.sneak": {
+      "loop": true,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            -0.8,
+            0
+          ],
+          "rotation": [
+            18,
+            -18,
+            8
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_kunai.attack": {
+      "loop": false,
+      "animation_length": 0.24,
+      "bones": {
+        "item_mesh": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              2
+            ],
+            "0.08": [
+              0,
+              0,
+              -4.5
+            ],
+            "0.24": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              -24,
+              0,
+              0
+            ],
+            "0.08": [
+              42,
+              0,
+              0
+            ],
+            "0.24": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.naruto_weapon_kunai.use": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            1.4,
+            -1.6
+          ],
+          "rotation": [
+            "22 + math.sin(q.life_time * 260) * 3",
+            -14,
+            10
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_throwable.first_person": {
+      "loop": true,
+      "bones": {
+        "hold_root": {
+          "position": [
+            "c.item_slot == 'off_hand' ? 1.0 : -1.0",
+            2,
+            -1.5
+          ],
+          "rotation": [
+            0,
+            "c.item_slot == 'off_hand' ? 12 : -12",
+            0
+          ],
+          "scale": 0.65
+        }
+      }
+    },
+    "animation.naruto_weapon_throwable.third_person": {
+      "loop": true,
+      "bones": {
+        "hold_root": {
+          "position": [
+            0,
+            0.5,
+            -0.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.72
+        }
+      }
+    },
+    "animation.naruto_weapon_throwable.idle": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "item_mesh": {
+          "rotation": [
+            "math.sin(q.life_time * 140) * 6",
+            0,
+            "math.cos(q.life_time * 110) * 3"
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_throwable.sprint": {
+      "loop": true,
+      "animation_length": 0.56,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            "-0.4 + math.abs(math.sin(q.anim_time * 642.857)) * 0.25",
+            1.2
+          ],
+          "rotation": [
+            "-34 + math.sin(q.anim_time * 642.857) * 8",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_throwable.sneak": {
+      "loop": true,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            -0.8,
+            0.4
+          ],
+          "rotation": [
+            12,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.naruto_weapon_throwable.attack": {
+      "loop": false,
+      "animation_length": 0.24,
+      "bones": {
+        "item_mesh": {
+          "position": {
+            "0.0": [
+              0,
+              0.4,
+              1.2
+            ],
+            "0.1": [
+              0,
+              0.2,
+              -3.5
+            ],
+            "0.24": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              -36,
+              0,
+              0
+            ],
+            "0.1": [
+              64,
+              0,
+              0
+            ],
+            "0.24": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.naruto_weapon_throwable.use": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            1.5,
+            -1.4
+          ],
+          "rotation": [
+            "-18 + math.sin(q.life_time * 280) * 4",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.naruto_item_prop.first_person": {
+      "loop": true,
+      "bones": {
+        "hold_root": {
+          "position": [
+            "c.item_slot == 'off_hand' ? 0.8 : -0.8",
+            1.6,
+            -1.2
+          ],
+          "rotation": [
+            8,
+            "c.item_slot == 'off_hand' ? 28 : -28",
+            0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.naruto_item_prop.third_person": {
+      "loop": true,
+      "bones": {
+        "hold_root": {
+          "position": [
+            0,
+            0.6,
+            0
+          ],
+          "rotation": [
+            15,
+            0,
+            0
+          ],
+          "scale": 0.68
+        }
+      }
+    },
+    "animation.naruto_item_prop.idle": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            "math.sin(q.life_time * 120) * 0.45",
+            0
+          ],
+          "rotation": [
+            "math.sin(q.life_time * 90) * 3",
+            0,
+            "math.cos(q.life_time * 80) * 2"
+          ]
+        }
+      }
+    },
+    "animation.naruto_item_prop.sprint": {
+      "loop": true,
+      "animation_length": 0.56,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            "-0.5 + math.abs(math.sin(q.anim_time * 642.857)) * 0.25",
+            1
+          ],
+          "rotation": [
+            "-24 + math.sin(q.anim_time * 642.857) * 5",
+            0,
+            6
+          ]
+        }
+      }
+    },
+    "animation.naruto_item_prop.sneak": {
+      "loop": true,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            -0.6,
+            -0.5
+          ],
+          "rotation": [
+            10,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.naruto_item_prop.attack": {
+      "loop": false,
+      "animation_length": 0.22,
+      "bones": {
+        "item_mesh": {
+          "rotation": {
+            "0.0": [
+              -16,
+              0,
+              0
+            ],
+            "0.1": [
+              22,
+              0,
+              0
+            ],
+            "0.22": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.naruto_item_prop.use": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "item_mesh": {
+          "position": [
+            0,
+            "1.6 + math.sin(q.life_time * 420) * 0.35",
+            -1.4
+          ],
+          "rotation": [
+            "18 + math.sin(q.life_time * 420) * 6",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

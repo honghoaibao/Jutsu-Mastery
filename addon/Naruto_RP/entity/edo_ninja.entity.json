@@ -1,0 +1,52 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "naruto:edo_ninja",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/edo_ninja"
+      },
+      "geometry": {
+        "default": "geometry.naruto_edo_ninja"
+      },
+      "animations": {
+        "look_at_target": "animation.common.look_at_target",
+        "naruto_player_move": "controller.animation.naruto_player.movement",
+        "naruto_player_action": "controller.animation.naruto_player.action",
+        "naruto_idle": "animation.naruto_player.idle",
+        "naruto_idle_alert": "animation.naruto_player.idle_alert",
+        "naruto_idle_seal": "animation.naruto_player.idle_seal",
+        "naruto_idle_stretch": "animation.naruto_player.idle_stretch",
+        "naruto_walk": "animation.naruto_player.walk",
+        "naruto_run": "animation.naruto_player.naruto_run",
+        "naruto_normal_run": "animation.naruto_player.normal_run",
+        "naruto_sneak": "animation.naruto_player.sneak",
+        "naruto_sneak_walk": "animation.naruto_player.sneak_walk",
+        "naruto_jump": "animation.naruto_player.jump",
+        "naruto_fall": "animation.naruto_player.fall",
+        "naruto_land": "animation.naruto_player.land",
+        "naruto_attack": "animation.naruto_player.attack",
+        "naruto_block": "animation.naruto_player.block",
+        "naruto_use_cast": "animation.naruto_player.use_cast",
+        "naruto_swim": "animation.naruto_player.swim",
+        "naruto_ride": "animation.naruto_player.ride",
+        "naruto_glide": "animation.naruto_player.glide",
+        "naruto_sleep": "animation.naruto_player.sleep",
+        "naruto_hurt": "animation.naruto_player.hurt"
+      },
+      "scripts": {
+        "animate": [
+          "look_at_target",
+          "naruto_player_move",
+          "naruto_player_action"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

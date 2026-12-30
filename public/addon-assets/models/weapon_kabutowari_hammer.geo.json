@@ -1,0 +1,42 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.naruto_weapon_kabutowari_hammer",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2.0,
+        "visible_bounds_height": 2.0,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "leftItem",
+          "pivot": [0, 0, 0]
+        },
+        {
+          "name": "hold_root_left",
+          "parent": "leftItem",
+          "pivot": [0, 0, 0],
+          "rotation": [12, 0, 0]
+        },
+        {
+          "name": "item_mesh_left",
+          "parent": "hold_root_left",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-0.25, -4.0, -20.5],
+              "size": [0.5, 24, 24],
+              "uv": {
+                "east": { "uv": [0, 0], "uv_size": [64, 64] },
+                "west": { "uv": [0, 0], "uv_size": [64, 64] }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

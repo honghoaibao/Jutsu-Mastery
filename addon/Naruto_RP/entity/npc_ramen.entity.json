@@ -1,0 +1,18 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "naruto:npc_ramen",
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/entity/npc_ramen" },
+      "geometry": { "default": "geometry.naruto_npc_ramen" },
+      "spawn_egg": { "base_color": "#F8FAFC", "overlay_color": "#DC2626" },
+      "animations": {
+        "look_at_target": "animation.common.look_at_target",
+        "naruto_idle": "animation.naruto_player.idle"
+      },
+      "scripts": { "animate": ["look_at_target", "naruto_idle"] },
+      "render_controllers": ["controller.render.default"]
+    }
+  }
+}
