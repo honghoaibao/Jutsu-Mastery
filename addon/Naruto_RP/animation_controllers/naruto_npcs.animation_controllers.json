@@ -1,0 +1,119 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.naruto_npc_hokage.idle": {
+      "initial_state": "idle_1",
+      "states": {
+        "idle_1": {
+          "animations": ["idle_command"],
+          "transitions": [
+            { "idle_2": "q.anim_time >= 6.4" }
+          ],
+          "blend_transition": 0.25
+        },
+        "idle_2": {
+          "animations": ["idle_nod_check"],
+          "transitions": [
+            { "idle_1": "q.all_animations_finished" }
+          ],
+          "blend_transition": 0.25
+        }
+      }
+    },
+    "controller.animation.naruto_npc_merchant.idle": {
+      "initial_state": "idle_1",
+      "states": {
+        "idle_1": {
+          "animations": ["idle_ready"],
+          "transitions": [
+            { "idle_2": "q.anim_time >= 5.2" }
+          ],
+          "blend_transition": 0.22
+        },
+        "idle_2": {
+          "animations": ["idle_wave"],
+          "transitions": [
+            { "idle_1": "q.all_animations_finished" }
+          ],
+          "blend_transition": 0.22
+        }
+      }
+    },
+    "controller.animation.naruto_npc_ramen.idle": {
+      "initial_state": "idle_1",
+      "states": {
+        "idle_1": {
+          "animations": ["idle_warm"],
+          "transitions": [
+            { "idle_2": "q.anim_time >= 6.0" }
+          ],
+          "blend_transition": 0.25
+        },
+        "idle_2": {
+          "animations": ["idle_serve_bow"],
+          "transitions": [
+            { "idle_1": "q.all_animations_finished" }
+          ],
+          "blend_transition": 0.25
+        }
+      }
+    },
+    "controller.animation.naruto_npc_sensei.idle": {
+      "initial_state": "idle_1",
+      "states": {
+        "idle_1": {
+          "animations": ["idle_relaxed"],
+          "transitions": [
+            { "idle_2": "q.anim_time >= 7.2" }
+          ],
+          "blend_transition": 0.25
+        },
+        "idle_2": {
+          "animations": ["idle_headband_check"],
+          "transitions": [
+            { "idle_1": "q.all_animations_finished" }
+          ],
+          "blend_transition": 0.25
+        }
+      }
+    },
+    "controller.animation.naruto_exam_proctor.idle": {
+      "initial_state": "idle_1",
+      "states": {
+        "idle_1": {
+          "animations": ["idle_stern"],
+          "transitions": [
+            { "idle_2": "q.anim_time >= 7.6" }
+          ],
+          "blend_transition": 0.25
+        },
+        "idle_2": {
+          "animations": ["idle_scan"],
+          "transitions": [
+            { "idle_1": "q.all_animations_finished" }
+          ],
+          "blend_transition": 0.25
+        }
+      }
+    },
+    "controller.animation.naruto_npc_medic.idle": {
+      "initial_state": "idle_1",
+      "states": {
+        "idle_1": {
+          "animations": ["idle_poised"],
+          "transitions": [
+            { "idle_2": "q.anim_time >= 5.6" }
+          ],
+          "blend_transition": 0.22
+        },
+        "idle_2": {
+          "animations": ["idle_heal_focus"],
+          "transitions": [
+            { "idle_1": "q.all_animations_finished" }
+          ],
+          "blend_transition": 0.22
+        }
+      }
+    }
+  }
+}

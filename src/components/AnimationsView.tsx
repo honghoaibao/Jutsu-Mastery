@@ -27,6 +27,7 @@ import {
 
 const GROUP_TABS = [
   { id: 'player', label: 'Nhân vật' },
+  { id: 'npcs', label: 'NPC Làng Lá' },
   { id: 'combat', label: 'Combo Vũ khí' },
   { id: 'weapons', label: 'Tư thế Vũ khí' },
   { id: 'armor', label: 'Giáp' },

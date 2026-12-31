@@ -24,8 +24,34 @@ const FILTER_TABS: Array<{ id: EntityFilter; label: string }> = [
   { id: 'summon', label: 'Triệu hồi' },
 ];
 
-const PREVIEW_ANIMS = [
-  { id: 'animation.naruto_player.idle', label: 'Đứng yên' },
+const NPC_IDLE_ANIMS: Record<string, Array<{ id: string; label: string }>> = {
+  npc_hokage: [
+    { id: 'animation.naruto_npc_hokage.idle_command', label: 'Nhàn rỗi 1: Uy nghiêm' },
+    { id: 'animation.naruto_npc_hokage.idle_nod_check', label: 'Nhàn rỗi 2: Gật đầu duyệt' },
+  ],
+  npc_merchant: [
+    { id: 'animation.naruto_npc_merchant.idle_ready', label: 'Nhàn rỗi 1: Chào khách' },
+    { id: 'animation.naruto_npc_merchant.idle_wave', label: 'Nhàn rỗi 2: Vẫy tay' },
+  ],
+  npc_ramen: [
+    { id: 'animation.naruto_npc_ramen.idle_warm', label: 'Nhàn rỗi 1: Ấm áp' },
+    { id: 'animation.naruto_npc_ramen.idle_serve_bow', label: 'Nhàn rỗi 2: Cúi chào' },
+  ],
+  npc_sensei: [
+    { id: 'animation.naruto_npc_sensei.idle_relaxed', label: 'Nhàn rỗi 1: Thả lỏng' },
+    { id: 'animation.naruto_npc_sensei.idle_headband_check', label: 'Nhàn rỗi 2: Chỉnh băng trán' },
+  ],
+  exam_proctor: [
+    { id: 'animation.naruto_npc_proctor.idle_stern', label: 'Nhàn rỗi 1: Khoanh tay' },
+    { id: 'animation.naruto_npc_proctor.idle_scan', label: 'Nhàn rỗi 2: Quét mắt' },
+  ],
+  npc_medic: [
+    { id: 'animation.naruto_npc_medic.idle_poised', label: 'Nhàn rỗi 1: Thanh thoát' },
+    { id: 'animation.naruto_npc_medic.idle_heal_focus', label: 'Nhàn rỗi 2: Tụ y nhẫn' },
+  ],
+};
+
+const SHARED_PREVIEW_ANIMS = [
   { id: 'animation.naruto_player.walk', label: 'Đi bộ' },
   { id: 'animation.naruto_player.naruto_run', label: 'Chạy Naruto' },
   { id: 'animation.naruto_player.jump', label: 'Nhảy' },
@@ -164,6 +190,26 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
       null,
     [filtered, allEntities, selectedId]
   );
+
+  const previewAnims = useMemo(() => {
+    if (!selected) return [{ id: 'animation.naruto_player.idle', label: 'Đứng yên' }, ...SHARED_PREVIEW_ANIMS];
+    const customIdles = NPC_IDLE_ANIMS[selected.id];
+    if (customIdles) {
+      return [...customIdles, ...SHARED_PREVIEW_ANIMS];
+    }
+    return [{ id: 'animation.naruto_player.idle', label: 'Đứng yên' }, ...SHARED_PREVIEW_ANIMS];
+  }, [selected]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const customIdles = NPC_IDLE_ANIMS[selected.id];
+    if (customIdles) {
+      setAnimId(customIdles[0].id);
+      setPlaying(true);
+    } else if (!previewAnims.some((p) => p.id === animId)) {
+      setAnimId('animation.naruto_player.idle');
+    }
+  }, [selected?.id]);
 
   const activeAnim = useMemo(
     () =>
@@ -339,15 +385,13 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
                 {/* Animation & Camera Controls */}
                 <div className="px-4 py-3 border-t border-[#1F2937] flex flex-wrap items-center justify-between gap-2 bg-[#0E131B]">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {PREVIEW_ANIMS.map((clip) => (
+                    {previewAnims.map((clip) => (
                       <button
                         key={clip.id}
                         type="button"
                         onClick={() => {
                           setAnimId(clip.id);
-                          if (clip.id !== 'animation.naruto_player.idle') {
-                            setPlaying(true);
-                          }
+                          setPlaying(true);
                         }}
                         className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                           animId === clip.id

@@ -2,14 +2,14 @@
   "version": "1.11.0",
   "previousVersion": "1.10.0",
   "phaseNumber": 7,
-  "jsonCount": 252,
+  "jsonCount": 254,
   "jsCount": 33,
   "totalJutsus": 52,
   "newJutsus": 26,
   "mcaddonFile": "/downloads/naruto_shippuden_bedrock_26_10_v1_11_0.mcaddon",
-  "mcaddonSizeBytes": 994390,
+  "mcaddonSizeBytes": 901883,
   "sourceZipFile": "/downloads/naruto_shippuden_bedrock_26_10_v1_11_0_source.zip",
-  "sourceZipSizeBytes": 996210,
+  "sourceZipSizeBytes": 903703,
   "files": [
     {
       "path": "HUONG_DAN_CAI_DAT.txt",
@@ -97,39 +97,39 @@
     },
     {
       "path": "Naruto_RP/entity/npc_hokage.entity.json",
-      "size": 664,
+      "size": 815,
       "language": "json",
-      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_hokage\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_hokage\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_hokage\" },\n      \"spawn_egg\": { \"base_color\": \"#15803D\", \"overlay_color\": \"#F4D03F\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"naruto_idle\": \"animation.naruto_player.idle\"\n      },\n      \"scripts\": { \"animate\": [\"look_at_target\", \"naruto_idle\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
+      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_hokage\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_hokage\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_hokage\" },\n      \"spawn_egg\": { \"base_color\": \"#15803D\", \"overlay_color\": \"#F4D03F\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"idle_command\": \"animation.naruto_npc_hokage.idle_command\",\n        \"idle_nod_check\": \"animation.naruto_npc_hokage.idle_nod_check\",\n        \"idle_ctrl\": \"controller.animation.naruto_npc_hokage.idle\"\n      },\n      \"scripts\": { \"animate\": [\"idle_ctrl\", \"look_at_target\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
     },
     {
       "path": "Naruto_RP/entity/npc_merchant.entity.json",
-      "size": 676,
+      "size": 813,
       "language": "json",
-      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_merchant\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_merchant\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_merchant\" },\n      \"spawn_egg\": { \"base_color\": \"#EC4899\", \"overlay_color\": \"#CBD5E1\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"naruto_idle\": \"animation.naruto_player.idle_alert\"\n      },\n      \"scripts\": { \"animate\": [\"look_at_target\", \"naruto_idle\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
+      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_merchant\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_merchant\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_merchant\" },\n      \"spawn_egg\": { \"base_color\": \"#EC4899\", \"overlay_color\": \"#CBD5E1\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"idle_ready\": \"animation.naruto_npc_merchant.idle_ready\",\n        \"idle_wave\": \"animation.naruto_npc_merchant.idle_wave\",\n        \"idle_ctrl\": \"controller.animation.naruto_npc_merchant.idle\"\n      },\n      \"scripts\": { \"animate\": [\"idle_ctrl\", \"look_at_target\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
     },
     {
       "path": "Naruto_RP/entity/npc_ramen.entity.json",
-      "size": 661,
+      "size": 803,
       "language": "json",
-      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_ramen\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_ramen\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_ramen\" },\n      \"spawn_egg\": { \"base_color\": \"#F8FAFC\", \"overlay_color\": \"#DC2626\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"naruto_idle\": \"animation.naruto_player.idle\"\n      },\n      \"scripts\": { \"animate\": [\"look_at_target\", \"naruto_idle\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
+      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_ramen\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_ramen\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_ramen\" },\n      \"spawn_egg\": { \"base_color\": \"#F8FAFC\", \"overlay_color\": \"#DC2626\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"idle_warm\": \"animation.naruto_npc_ramen.idle_warm\",\n        \"idle_serve_bow\": \"animation.naruto_npc_ramen.idle_serve_bow\",\n        \"idle_ctrl\": \"controller.animation.naruto_npc_ramen.idle\"\n      },\n      \"scripts\": { \"animate\": [\"idle_ctrl\", \"look_at_target\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
     },
     {
       "path": "Naruto_RP/entity/npc_sensei.entity.json",
-      "size": 672,
+      "size": 825,
       "language": "json",
-      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_sensei\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_sensei\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_sensei\" },\n      \"spawn_egg\": { \"base_color\": \"#2F5D50\", \"overlay_color\": \"#CBD5E1\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"naruto_idle\": \"animation.naruto_player.idle_stretch\"\n      },\n      \"scripts\": { \"animate\": [\"look_at_target\", \"naruto_idle\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
+      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_sensei\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_sensei\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_sensei\" },\n      \"spawn_egg\": { \"base_color\": \"#2F5D50\", \"overlay_color\": \"#CBD5E1\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"idle_relaxed\": \"animation.naruto_npc_sensei.idle_relaxed\",\n        \"idle_headband_check\": \"animation.naruto_npc_sensei.idle_headband_check\",\n        \"idle_ctrl\": \"controller.animation.naruto_npc_sensei.idle\"\n      },\n      \"scripts\": { \"animate\": [\"idle_ctrl\", \"look_at_target\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
     },
     {
       "path": "Naruto_RP/entity/exam_proctor.entity.json",
-      "size": 675,
+      "size": 811,
       "language": "json",
-      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:exam_proctor\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/exam_proctor\" },\n      \"geometry\": { \"default\": \"geometry.naruto_exam_proctor\" },\n      \"spawn_egg\": { \"base_color\": \"#1E293B\", \"overlay_color\": \"#94A3B8\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"naruto_idle\": \"animation.naruto_player.idle_seal\"\n      },\n      \"scripts\": { \"animate\": [\"look_at_target\", \"naruto_idle\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
+      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:exam_proctor\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/exam_proctor\" },\n      \"geometry\": { \"default\": \"geometry.naruto_exam_proctor\" },\n      \"spawn_egg\": { \"base_color\": \"#1E293B\", \"overlay_color\": \"#94A3B8\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"idle_stern\": \"animation.naruto_npc_proctor.idle_stern\",\n        \"idle_scan\": \"animation.naruto_npc_proctor.idle_scan\",\n        \"idle_ctrl\": \"controller.animation.naruto_exam_proctor.idle\"\n      },\n      \"scripts\": { \"animate\": [\"idle_ctrl\", \"look_at_target\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
     },
     {
       "path": "Naruto_RP/entity/npc_medic.entity.json",
-      "size": 661,
+      "size": 809,
       "language": "json",
-      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_medic\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_medic\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_medic\" },\n      \"spawn_egg\": { \"base_color\": \"#BE123C\", \"overlay_color\": \"#F472B6\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"naruto_idle\": \"animation.naruto_player.idle\"\n      },\n      \"scripts\": { \"animate\": [\"look_at_target\", \"naruto_idle\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
+      "content": "{\n  \"format_version\": \"1.10.0\",\n  \"minecraft:client_entity\": {\n    \"description\": {\n      \"identifier\": \"naruto:npc_medic\",\n      \"materials\": { \"default\": \"entity_alphatest\" },\n      \"textures\": { \"default\": \"textures/entity/npc_medic\" },\n      \"geometry\": { \"default\": \"geometry.naruto_npc_medic\" },\n      \"spawn_egg\": { \"base_color\": \"#BE123C\", \"overlay_color\": \"#F472B6\" },\n      \"animations\": {\n        \"look_at_target\": \"animation.common.look_at_target\",\n        \"idle_poised\": \"animation.naruto_npc_medic.idle_poised\",\n        \"idle_heal_focus\": \"animation.naruto_npc_medic.idle_heal_focus\",\n        \"idle_ctrl\": \"controller.animation.naruto_npc_medic.idle\"\n      },\n      \"scripts\": { \"animate\": [\"idle_ctrl\", \"look_at_target\"] },\n      \"render_controllers\": [\"controller.render.default\"]\n    }\n  }\n}\n"
     },
     {
       "path": "Naruto_RP/entity/white_zetsu.entity.json",
@@ -249,6 +249,6 @@
   "bpMcpackFile": "/downloads/naruto_shippuden_bp_v1_11_0.mcpack",
   "bpMcpackSizeBytes": 238599,
   "rpMcpackFile": "/downloads/naruto_shippuden_rp_v1_11_0.mcpack",
-  "rpMcpackSizeBytes": 747813,
+  "rpMcpackSizeBytes": 655266,
   "importCount": 161
 }

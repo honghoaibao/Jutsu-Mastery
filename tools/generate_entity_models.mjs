@@ -91,9 +91,9 @@ function makeCanvas(size = PNG_SIZE) {
       for (let xx = x; xx < x + w; xx++) px(xx, yy, hex, a);
     }
   };
-  // Texture fill with subtle pixel-art shading/grain
+  // Smooth cel-shaded fill with subtle gradient (zero harsh speckle grain)
   const fillShaded = (x, y, w, h, baseHex, opts = {}) => {
-    const { noise = 0.05, seed = 7, topLight = 0.1, botDark = -0.14, edgeDark = 0 } = opts;
+    const { noise = 0.01, seed = 7, topLight = 0.06, botDark = -0.09, edgeDark = 0 } = opts;
     for (let dy = 0; dy < h; dy++) {
       for (let dx = 0; dx < w; dx++) {
         let amt = 0;
@@ -105,6 +105,36 @@ function makeCanvas(size = PNG_SIZE) {
       }
     }
   };
+  // Smooth vertical anime hair strand highlights & shadows
+  const paintHair = (x, y, w, h, baseHex, opts = {}) => {
+    const { topLight = 0.09, botDark = -0.14, sheenY = 0.28, smooth = false } = opts;
+    const hi = shadeHex(baseHex, 0.16);
+    const midHi = shadeHex(baseHex, 0.08);
+    const lo = shadeHex(baseHex, smooth ? -0.05 : -0.09);
+    const sheenRow = Math.round(h * sheenY);
+    for (let dy = 0; dy < h; dy++) {
+      const ny = h > 1 ? dy / (h - 1) : 0.5;
+      for (let dx = 0; dx < w; dx++) {
+        let col = shadeHex(baseHex, (1 - ny) * topLight + ny * botDark);
+        if (!smooth) {
+          const mod = dx % 4;
+          if (mod === 0 && dy > 1) col = lo;
+          else if (mod === 2 && Math.abs(dy - sheenRow) <= 1 && w >= 6 && h >= 6) col = hi;
+          else if (mod === 1 && Math.abs(dy - sheenRow) <= 1 && w >= 6 && h >= 6) col = midHi;
+        }
+        px(x + dx, y + dy, col);
+      }
+    }
+  };
+  // Subtle tailored cloth fold lines
+  const paintClothFolds = (x, y, w, h, baseHex, creaseAmt = -0.12) => {
+    const hi = shadeHex(baseHex, 0.08);
+    const lo = shadeHex(baseHex, creaseAmt);
+    for (let dx = 2; dx < w - 2; dx += 5) {
+      rect(x + dx, y + 2, 1, Math.max(1, h - 4), lo);
+      if (dx + 1 < w - 1) rect(x + dx + 1, y + 2, 1, Math.max(1, h - 4), hi);
+    }
+  };
   const ditherStripe = (x, y, w, h, hexA, hexB, vertical = false, period = 2) => {
     for (let dy = 0; dy < h; dy++) {
       for (let dx = 0; dx < w; dx++) {
@@ -113,7 +143,7 @@ function makeCanvas(size = PNG_SIZE) {
       }
     }
   };
-  return { buf, px, rect, fillShaded, ditherStripe };
+  return { buf, px, rect, fillShaded, paintHair, paintClothFolds, ditherStripe };
 }
 
 // Compute exact Minecraft Box-UV rectangles in UV_SIZE units
@@ -186,12 +216,12 @@ function createEntityBuilder(id, geoIdentifier) {
   const paintBox = (uv, w, h, d, baseHex, opts = {}, customPainter = null) => {
     const rects = boxRects(uv[0], uv[1], w, h, d);
     const faceShade = {
-      up: opts.upShade ?? 0.14,
-      north: opts.northShade ?? 0.04,
-      east: opts.sideShade ?? -0.06,
-      west: opts.sideShade ?? -0.08,
-      south: opts.backShade ?? -0.1,
-      down: opts.downShade ?? -0.22,
+      up: opts.upShade ?? 0.08,
+      north: opts.northShade ?? 0.03,
+      east: opts.sideShade ?? -0.04,
+      west: opts.sideShade ?? -0.06,
+      south: opts.backShade ?? -0.07,
+      down: opts.downShade ?? -0.18,
     };
     const faceCanvas = {};
     for (const [face, r] of Object.entries(rects)) {
@@ -200,13 +230,17 @@ function createEntityBuilder(id, geoIdentifier) {
       const sw = r.w * SCALE;
       const sh = r.h * SCALE;
       const col = shadeHex(baseHex, faceShade[face]);
-      c.fillShaded(sx, sy, sw, sh, col, {
-        noise: opts.noise ?? 0.055,
-        seed: opts.seed ?? (uv[0] * 13 + uv[1] * 7),
-        topLight: opts.topLight ?? 0.08,
-        botDark: opts.botDark ?? -0.12,
-        edgeDark: opts.edgeDark ?? 0,
-      });
+      if (opts.isHair) {
+        c.paintHair(sx, sy, sw, sh, col, { topLight: opts.topLight ?? 0.09, botDark: opts.botDark ?? -0.12, smooth: Boolean(opts.smoothHair) });
+      } else {
+        c.fillShaded(sx, sy, sw, sh, col, {
+          noise: opts.noise ?? 0.008,
+          seed: opts.seed ?? (uv[0] * 13 + uv[1] * 7),
+          topLight: opts.topLight ?? 0.05,
+          botDark: opts.botDark ?? -0.08,
+          edgeDark: opts.edgeDark ?? 0,
+        });
+      }
       faceCanvas[face] = { x: sx, y: sy, w: sw, h: sh };
     }
     if (customPainter) customPainter(c, faceCanvas);
@@ -220,10 +254,24 @@ function createEntityBuilder(id, geoIdentifier) {
     const uvH = Math.max(1, Math.round(size[1]));
     const uvD = Math.max(1, Math.round(size[2]));
     const uv = opts.uv ?? packer.alloc(uvW, uvH, uvD);
+    // Emit exact Bedrock 1.12.0 per-face UVs whenever exactSize is fractional so Box-UV never shifts into transparent/neighbor pixels!
+    const cubeUv = opts.exactSize
+      ? (() => {
+          const r = boxRects(uv[0], uv[1], uvW, uvH, uvD);
+          return {
+            north: { uv: [r.north.u, r.north.v], uv_size: [r.north.w, r.north.h] },
+            south: { uv: [r.south.u, r.south.v], uv_size: [r.south.w, r.south.h] },
+            east: { uv: [r.east.u, r.east.v], uv_size: [r.east.w, r.east.h] },
+            west: { uv: [r.west.u, r.west.v], uv_size: [r.west.w, r.west.h] },
+            up: { uv: [r.up.u, r.up.v], uv_size: [r.up.w, r.up.h] },
+            down: { uv: [r.down.u, r.down.v], uv_size: [r.down.w, r.down.h] },
+          };
+        })()
+      : uv;
     const cube = {
       origin,
       size: opts.exactSize ?? [uvW, uvH, uvD],
-      uv,
+      uv: cubeUv,
       ...(opts.inflate !== undefined ? { inflate: opts.inflate } : {}),
       ...(opts.pivot ? { pivot: opts.pivot } : {}),
       ...(opts.rotation ? { rotation: opts.rotation } : {}),
@@ -237,107 +285,136 @@ function createEntityBuilder(id, geoIdentifier) {
 
   // Standard 6 humanoid core cubes placed at classic Minecraft UVs (0..64, 0..64)
   const addBaseHumanoid = (pal) => {
-    addBox('head', [-4, 24, -4], [8, 8, 8], { uv: [0, 0], color: pal.skin, noise: 0.025, topLight: 0.06, botDark: -0.08 }, (cv, f) => {
-      // Hair base around scalp (sides/top/back/bangs)
+    addBox('head', [-4, 24, -4], [8, 8, 8], { uv: [0, 0], color: pal.skin, noise: 0, topLight: 0.03, botDark: -0.05 }, (cv, f) => {
       const h = pal.hair;
       const hDark = shadeHex(h, -0.18);
-      const hLight = shadeHex(h, 0.14);
-      cv.fillShaded(f.up.x, f.up.y, f.up.w, f.up.h, hLight, { noise: 0.09, seed: 21, topLight: 0.06, botDark: -0.08 });
-      // Subtle hair parting / highlight bands on top
-      cv.rect(f.up.x + 3, f.up.y + 4, 2, 8, shadeHex(h, 0.24));
-      cv.rect(f.up.x + 11, f.up.y + 3, 2, 9, shadeHex(h, 0.2));
+      // Soft chin & cheek-edge shading for smooth 3D anime face feel
+      cv.rect(f.north.x, f.north.y + 15, f.north.w, 1, shadeHex(pal.skin, -0.08));
+      cv.rect(f.north.x, f.north.y + 14, 1, 2, shadeHex(pal.skin, -0.06));
+      cv.rect(f.north.x + 15, f.north.y + 14, 1, 2, shadeHex(pal.skin, -0.06));
 
-      // Back hair
-      cv.fillShaded(f.south.x, f.south.y, f.south.w, f.south.h - (pal.backHairShort ? 4 : 1), h, { noise: 0.08, seed: 31, topLight: 0.1, botDark: -0.16 });
-      // Sides hair (upper portion + sideburns)
-      for (const side of [f.east, f.west]) {
-        const drop = pal.sideHairDrop ?? 9;
-        cv.fillShaded(side.x, side.y, side.w, drop, h, { noise: 0.07, seed: 41 });
-        cv.rect(side.x, side.y + drop - 2, side.w, 1, hDark);
-        // Ear hint
-        if (!pal.hideEars) {
-          const ex = side === f.east ? side.x + 6 : side.x + 8;
-          cv.rect(ex, side.y + 9, 2, 3, shadeHex(pal.skin, -0.16));
+      // Smooth anime hair base on crown, back, and sides
+      if (!pal.noBaseHair) {
+        cv.paintHair(f.up.x, f.up.y, f.up.w, f.up.h, shadeHex(h, 0.06), { topLight: 0.08, botDark: -0.06, sheenY: 0.35 });
+        const backDrop = pal.backHairDrop ?? f.south.h - (pal.backHairShort ? 4 : 1);
+        cv.paintHair(f.south.x, f.south.y, f.south.w, backDrop, h, { sheenY: 0.28 });
+        for (const side of [f.east, f.west]) {
+          const drop = pal.sideHairDrop ?? 9;
+          cv.paintHair(side.x, side.y, side.w, drop, h, { sheenY: 0.3 });
+          if (drop > 2) cv.rect(side.x, side.y + drop - 1, side.w, 1, hDark);
+          if (!pal.hideEars) {
+            const ex = side === f.east ? side.x + 6 : side.x + 8;
+            cv.rect(ex, side.y + 9, 2, 3, shadeHex(pal.skin, -0.1));
+            cv.px(ex + (side === f.east ? 1 : 0), side.y + 10, shadeHex(pal.skin, -0.18));
+          }
         }
       }
-      // Subtle bangs along front forehead
       if (pal.drawBangs !== false) {
-        cv.fillShaded(f.north.x, f.north.y, f.north.w, 4, h, { noise: 0.07, seed: 51 });
-        cv.rect(f.north.x + 2, f.north.y + 4, 3, 1, h);
-        cv.rect(f.north.x + 11, f.north.y + 4, 3, 1, h);
-        cv.rect(f.north.x, f.north.y + 4, 2, 3, hDark);
-        cv.rect(f.north.x + 14, f.north.y + 4, 2, 3, hDark);
+        cv.paintHair(f.north.x, f.north.y, f.north.w, 4, h, { sheenY: 0.45 });
+        cv.rect(f.north.x + 2, f.north.y + 4, 2, 1, h);
+        cv.rect(f.north.x + 12, f.north.y + 4, 2, 1, h);
+        cv.rect(f.north.x, f.north.y + 4, 1, 3, hDark);
+        cv.rect(f.north.x + 15, f.north.y + 4, 1, 3, hDark);
       }
 
-      // Expressive anime eyes on front face (16x16 px!)
       const fx = f.north.x;
       const fy = f.north.y;
-      const eyeY = pal.eyeY ?? 7;
-      const browHex = pal.brow ?? shadeHex(h, -0.35);
+      const eyeY = pal.eyeY ?? 8;
+      const browHex = pal.brow ?? shadeHex(h, -0.32);
       const sclera = pal.sclera ?? '#F8FAFC';
       const iris = pal.iris ?? '#1E293B';
+      const irisTop = shadeHex(iris, -0.25);
+      const irisBot = shadeHex(iris, 0.22);
       const pupil = pal.pupil ?? '#0F172A';
 
-      // Soft cheek blush for feminine/friendly chars
+      // Soft cheek blush
       if (pal.blush) {
-        cv.rect(fx + 2, fy + eyeY + 4, 2, 1, '#F4A6A6');
-        cv.rect(fx + 12, fy + eyeY + 4, 2, 1, '#F4A6A6');
+        cv.rect(fx + 2, fy + eyeY + 4, 2, 1, '#F2AEAE');
+        cv.rect(fx + 12, fy + eyeY + 4, 2, 1, '#F2AEAE');
       }
 
-      // Subtle brow shading
-      cv.rect(fx + 2, fy + eyeY - 2, 4, 1, browHex);
-      cv.rect(fx + 10, fy + eyeY - 2, 4, 1, browHex);
+      // Eyebrows
+      if (pal.drawBrows !== false) {
+        if (!pal.skipLeftEye) cv.rect(fx + 2, fy + eyeY - 2, 4, 1, browHex);
+        if (!pal.skipRightEye) cv.rect(fx + 10, fy + eyeY - 2, 4, 1, browHex);
+      }
 
-      // Left eye (viewer left: x=2..5) & Right eye (viewer right: x=10..13)
-      const drawEye = (ex, skip = false) => {
+      const drawEye = (ex, skip = false, isViewerLeft = true) => {
         if (skip) return;
+        const style = pal.eyeStyle ?? 'anime';
+        if (style === 'closed_smile') {
+          // Warm happy closed arc eyes (iconic Teuchi!)
+          cv.px(ex, fy + eyeY + 1, '#374151');
+          cv.rect(ex + 1, fy + eyeY, 2, 1, '#1F2937');
+          cv.px(ex + 3, fy + eyeY + 1, '#374151');
+          return;
+        }
+        if (style === 'narrow_stern') {
+          // Sharp stern eyes (Ibiki)
+          cv.rect(ex, fy + eyeY, 4, 1, '#0F172A');
+          cv.rect(ex, fy + eyeY + 1, 4, 1, sclera);
+          const ix = isViewerLeft ? ex + 1 : ex + 1;
+          cv.rect(ix, fy + eyeY + 1, 2, 1, iris);
+          cv.px(ix + (isViewerLeft ? 1 : 0), fy + eyeY + 1, pupil);
+          cv.rect(ex, fy + eyeY + 2, 4, 1, shadeHex(pal.skin, -0.16));
+          return;
+        }
+        if (style === 'relaxed') {
+          // Cool relaxed half-lidded eye (Kakashi)
+          cv.rect(ex, fy + eyeY, 4, 1, '#0F172A');
+          cv.rect(ex, fy + eyeY + 1, 4, 1, sclera);
+          const ix = isViewerLeft ? ex + 2 : ex;
+          cv.rect(ix, fy + eyeY + 1, 2, 1, irisTop);
+          cv.rect(ex, fy + eyeY + 2, 4, 1, sclera);
+          cv.rect(ix, fy + eyeY + 2, 2, 1, irisBot);
+          cv.px(ix, fy + eyeY + 1, '#FFFFFF');
+          cv.rect(ex, fy + eyeY + 3, 4, 1, shadeHex(pal.skin, -0.1));
+          return;
+        }
+        // Classic smooth anime eye with gradient iris & specular catchlight
         const eH = pal.eyeHeight ?? 3;
-        // Dark upper lash line
-        cv.rect(ex, fy + eyeY, 4, 1, '#0F172A');
-        // Sclera
+        cv.rect(ex, fy + eyeY, 4, 1, '#1A1E29');
         cv.rect(ex, fy + eyeY + 1, 4, eH - 1, sclera);
-        // Iris (2px wide centered)
-        const ix = ex === fx + 2 ? ex + 2 : ex;
-        cv.rect(ix, fy + eyeY + 1, 2, eH - 1, iris);
-        cv.px(ix, fy + eyeY + 2, pupil);
-        cv.px(ix + 1, fy + eyeY + 2, pupil);
-        // White anime catchlight glint
+        const ix = isViewerLeft ? ex + 2 : ex;
+        cv.rect(ix, fy + eyeY + 1, 2, 1, irisTop);
+        if (eH >= 3) {
+          cv.rect(ix, fy + eyeY + 2, 2, 1, irisBot);
+          cv.px(ix + 1, fy + eyeY + 2, pupil);
+        } else {
+          cv.px(ix + 1, fy + eyeY + 1, pupil);
+        }
         cv.px(ix, fy + eyeY + 1, '#FFFFFF');
-        // Lower eyelid tint
-        cv.rect(ex, fy + eyeY + eH, 4, 1, shadeHex(pal.skin, -0.14));
+        cv.rect(ex, fy + eyeY + eH, 4, 1, shadeHex(pal.skin, -0.09));
       };
-      drawEye(fx + 2, pal.skipLeftEye);
-      drawEye(fx + 10, pal.skipRightEye);
+      drawEye(fx + 2, pal.skipLeftEye, true);
+      drawEye(fx + 10, pal.skipRightEye, false);
 
-      // Subtle nose bridge shadow
-      cv.px(fx + 7, fy + 11, shadeHex(pal.skin, -0.18));
-      cv.px(fx + 8, fy + 11, shadeHex(pal.skin, -0.12));
+      // Subtle nose shadow
+      cv.px(fx + 7, fy + 11, shadeHex(pal.skin, -0.11));
 
-      // Mouth
+      // Smooth subtle mouth
       if (pal.mouth !== null) {
-        cv.rect(fx + 6, fy + 13, 4, 1, pal.mouth ?? '#B47260');
-        cv.px(fx + 6, fy + 13, shadeHex(pal.mouth ?? '#B47260', 0.12));
-        cv.px(fx + 9, fy + 13, shadeHex(pal.mouth ?? '#B47260', 0.12));
+        const mCol = pal.mouth ?? '#B57063';
+        cv.rect(fx + 7, fy + 13, 2, 1, mCol);
+        cv.px(fx + 6, fy + 13, shadeHex(mCol, 0.25));
+        cv.px(fx + 9, fy + 13, shadeHex(mCol, 0.25));
       }
 
       if (pal.onHead) pal.onHead(cv, f);
     });
 
-    addBox('body', [-4, 12, -2], [8, 12, 4], { uv: [16, 16], color: pal.torso, noise: 0.05 }, (cv, f) => {
-      // Belt wrap
+    addBox('body', [-4, 12, -2], [8, 12, 4], { uv: [16, 16], color: pal.torso, noise: 0.006 }, (cv, f) => {
+      cv.paintClothFolds(f.north.x, f.north.y, f.north.w, f.north.h, pal.torso, -0.09);
+      cv.paintClothFolds(f.south.x, f.south.y, f.south.w, f.south.h, shadeHex(pal.torso, -0.07), -0.1);
       if (pal.belt) {
         for (const face of [f.north, f.south, f.east, f.west]) {
-          cv.fillShaded(face.x, face.y + 18, face.w, 4, pal.belt, { noise: 0.04, topLight: 0.12, botDark: -0.16 });
-          cv.rect(face.x, face.y + 18, face.w, 1, shadeHex(pal.belt, 0.25));
+          cv.fillShaded(face.x, face.y + 18, face.w, 4, pal.belt, { noise: 0, topLight: 0.1, botDark: -0.14 });
+          cv.rect(face.x, face.y + 18, face.w, 1, shadeHex(pal.belt, 0.18));
         }
-        // Buckle
-        cv.rect(f.north.x + 6, f.north.y + 18, 4, 4, pal.buckle ?? '#94A3B8');
-        cv.rect(f.north.x + 7, f.north.y + 19, 2, 2, shadeHex(pal.belt, -0.25));
-      }
-      // Subtle center chest fold / seam
-      if (pal.trim) {
-        cv.rect(f.north.x + 6, f.north.y, 4, 18, pal.trim);
-        cv.rect(f.north.x + 7, f.north.y, 2, 18, shadeHex(pal.torso, -0.12));
+        if (pal.buckle !== null) {
+          cv.rect(f.north.x + 6, f.north.y + 18, 4, 4, pal.buckle ?? '#94A3B8');
+          cv.rect(f.north.x + 7, f.north.y + 19, 2, 2, shadeHex(pal.belt, -0.22));
+        }
       }
       if (pal.onBody) pal.onBody(cv, f);
     });
@@ -346,55 +423,70 @@ function createEntityBuilder(id, geoIdentifier) {
       const skinHand = pal.hand ?? pal.skin;
       const handH = pal.handH ?? 6;
       for (const face of [f.north, f.south, f.east, f.west]) {
-        cv.fillShaded(face.x, face.y + f.north.h - handH, face.w, handH, skinHand, { noise: 0.03 });
+        cv.fillShaded(face.x, face.y + f.north.h - handH, face.w, handH, skinHand, { noise: 0, topLight: 0.04, botDark: -0.08 });
         if (pal.cuff) {
           cv.rect(face.x, face.y + f.north.h - handH - 2, face.w, 2, pal.cuff);
         }
       }
-      cv.fillShaded(f.down.x, f.down.y, f.down.w, f.down.h, shadeHex(skinHand, -0.15), { noise: 0.02 });
+      cv.fillShaded(f.down.x, f.down.y, f.down.w, f.down.h, shadeHex(skinHand, -0.12), { noise: 0 });
+      if (pal.nailColor) {
+        // Subtle nail polish tip on bottom front edge
+        cv.rect(f.north.x + 1, f.north.y + f.north.h - 2, 2, 1, pal.nailColor);
+        cv.rect(f.north.x + 5, f.north.y + f.north.h - 2, 2, 1, pal.nailColor);
+      }
       if (pal.onArm) pal.onArm(cv, f, isRight);
     };
-    addBox('rightArm', [-8, 12, -2], [4, 12, 4], { uv: [40, 16], color: pal.sleeve, noise: 0.05 }, (cv, f) => paintArm(cv, f, true));
-    addBox('leftArm', [4, 12, -2], [4, 12, 4], { uv: [32, 48], color: pal.sleeve, noise: 0.05 }, (cv, f) => paintArm(cv, f, false));
+    addBox('rightArm', [-8, 12, -2], [4, 12, 4], { uv: [40, 16], color: pal.sleeve, noise: 0.006 }, (cv, f) => paintArm(cv, f, true));
+    addBox('leftArm', [4, 12, -2], [4, 12, 4], { uv: [32, 48], color: pal.sleeve, noise: 0.006 }, (cv, f) => paintArm(cv, f, false));
 
     const paintLeg = (cv, f, isRight) => {
       const bootH = pal.bootH ?? 6;
       const bootColor = pal.boots;
       const skinFoot = pal.sandalSkin ?? pal.skin;
       for (const face of [f.north, f.south, f.east, f.west]) {
-        cv.fillShaded(face.x, face.y + f.north.h - bootH, face.w, bootH, bootColor, { noise: 0.04, topLight: 0.14 });
-        // Konoha sandal open-toe strip
+        cv.fillShaded(face.x, face.y + f.north.h - bootH, face.w, bootH, bootColor, { noise: 0, topLight: 0.08, botDark: -0.12 });
         if (!pal.closedBoots) {
-          cv.rect(face.x + 1, face.y + f.north.h - 2, face.w - 2, 1, skinFoot);
+          cv.rect(face.x + 1, face.y + f.north.h - 2, face.w - 2, 2, skinFoot);
+          cv.rect(face.x + 3, face.y + f.north.h - 2, 2, 1, bootColor); // sandal thong strap
+          if (pal.nailColor && face === f.north) {
+            cv.px(face.x + 1, face.y + f.north.h - 1, pal.nailColor);
+            cv.px(face.x + 6, face.y + f.north.h - 1, pal.nailColor);
+          }
         }
-        // Subtle ankle wrap
         if (pal.legWrap) {
           cv.ditherStripe(face.x, face.y + f.north.h - bootH - 4, face.w, 4, pal.legWrap, shadeHex(pal.legWrap, -0.12), false, 1);
         }
       }
-      cv.fillShaded(f.down.x, f.down.y, f.down.w, f.down.h, '#0B0F17', { noise: 0.03 });
+      cv.fillShaded(f.down.x, f.down.y, f.down.w, f.down.h, '#0D111A', { noise: 0 });
       if (pal.onLeg) pal.onLeg(cv, f, isRight);
     };
-    addBox('rightLeg', [-3.9, 0, -2], [4, 12, 4], { uv: [0, 16], color: pal.pants, noise: 0.05 }, (cv, f) => paintLeg(cv, f, true));
-    addBox('leftLeg', [-0.1, 0, -2], [4, 12, 4], { uv: [16, 48], color: pal.pants, noise: 0.05 }, (cv, f) => paintLeg(cv, f, false));
+    addBox('rightLeg', [-3.9, 0, -2], [4, 12, 4], { uv: [0, 16], color: pal.pants, noise: 0.006 }, (cv, f) => paintLeg(cv, f, true));
+    addBox('leftLeg', [-0.1, 0, -2], [4, 12, 4], { uv: [16, 48], color: pal.pants, noise: 0.006 }, (cv, f) => paintLeg(cv, f, false));
   };
 
-  // Draw crisp Konoha forehead protector on a face rect
-  const drawKonohaBand = (cv, rect, clothHex, plateHex = '#CBD5E1', yOff = 0, heightPx = 4) => {
-    cv.fillShaded(rect.x, rect.y + yOff, rect.w, heightPx, clothHex, { noise: 0.04, topLight: 0.12, botDark: -0.16 });
-    const px = rect.x + 3;
+  // Clean brushed-silver Konoha forehead protector (crisp Leaf spiral, zero blotchy checkerboard!)
+  const drawKonohaBand = (cv, rect, clothHex, plateHex = '#DCE4EE', yOff = 0, heightPx = 4, plateInset = 3) => {
+    cv.fillShaded(rect.x, rect.y + yOff, rect.w, heightPx, clothHex, { noise: 0, topLight: 0.08, botDark: -0.1 });
+    const px = rect.x + plateInset;
     const py = rect.y + yOff;
-    const pw = rect.w - 6;
-    cv.fillShaded(px, py, pw, heightPx, plateHex, { noise: 0.03, topLight: 0.25, botDark: -0.18, edgeDark: -0.25 });
-    // Engraved Leaf spiral icon
+    const pw = rect.w - plateInset * 2;
+    cv.fillShaded(px, py, pw, heightPx, plateHex, { noise: 0, topLight: 0.16, botDark: -0.14, edgeDark: -0.12 });
+    // Subtle clean top specular sheen line
+    cv.rect(px + 1, py, Math.max(2, pw - 2), 1, '#F1F5F9');
+    // Subtle corner rivets only on taller plates so small bands stay clean & crisp
+    if (heightPx >= 4) {
+      cv.px(px + 1, py + 1, '#64748B');
+      cv.px(px + pw - 2, py + 1, '#64748B');
+      cv.px(px + 1, py + heightPx - 2, '#64748B');
+      cv.px(px + pw - 2, py + heightPx - 2, '#64748B');
+    }
+    // Minimal crisp Konoha Leaf spiral with breathing room around it
     const cx = Math.floor(px + pw / 2);
     const cy = Math.floor(py + heightPx / 2);
-    cv.px(cx - 1, cy, '#334155');
     cv.px(cx, cy - 1, '#334155');
+    cv.px(cx - 1, cy, '#334155');
     cv.px(cx + 1, cy, '#334155');
-    cv.px(cx, cy + 1, '#334155');
-    cv.px(cx - 2, cy + 1, '#475569');
-    cv.px(cx + 2, cy, '#475569');
+    if (heightPx >= 4) cv.px(cx, cy + 1, '#334155');
   };
 
   const finish = (bounds = { w: 2.5, h: 3.2, offY: 1.4 }) => {
@@ -426,507 +518,871 @@ function createEntityBuilder(id, geoIdentifier) {
 }
 
 // =========================================================================
-// 1. HOKAGE TSUNADE (npc_hokage)
+// 1. HOKAGE TSUNADE (npc_hokage) — Canon Shippuden Fifth Hokage
 // =========================================================================
 {
   const b = createEntityBuilder('npc_hokage', 'geometry.naruto_npc_hokage');
   b.addBaseHumanoid({
-    skin: '#F6CFAF',
-    hair: '#F3CB45',
-    iris: '#9A6324',
+    skin: '#F7D2B4',
+    hair: '#F4CE52',
+    iris: '#9C6226',
     pupil: '#451A03',
-    mouth: '#C25B65',
+    mouth: '#C85D6E', // signature rosy lip gloss
     blush: true,
     eyeY: 8,
     eyeHeight: 3,
-    brow: '#B48A1E',
-    torso: '#E2E8F0', // cream kimono blouse underneath haori
-    sleeve: '#15803D',
-    hand: '#F6CFAF',
-    pants: '#475569',
-    boots: '#0F172A',
-    bootH: 6,
-    belt: '#1E293B',
-    buckle: '#CBD5E1',
+    brow: '#B88922',
+    torso: '#A7B1C0', // canon light grey-lavender kimono blouse
+    sleeve: '#2E6F4E', // sage/forest green haori 3/4 sleeves
+    hand: '#F7D2B4',
+    handH: 8, // exposed graceful forearms below 3/4 sleeves
+    cuff: '#1B4332',
+    nailColor: '#E11D48', // canon bright red nail polish on hands & toes
+    pants: '#344052', // canon dark blue-slate straight trousers
+    boots: '#1A2232', // dark blue-black open-toed low-heel sandals
+    bootH: 5,
+    belt: '#2E3A4C', // dark blue-grey obi sash
+    buckle: null, // traditional tied obi (no belt buckle!)
     sideHairDrop: 12,
+    backHairDrop: 14,
+    hideEars: true,
     onHead(cv, f) {
-      // Iconic Byakugo purple diamond seal on forehead!
-      cv.px(f.north.x + 7, f.north.y + 4, '#6D28D9');
-      cv.px(f.north.x + 8, f.north.y + 4, '#7C3AED');
+      // Soft top blonde hairline + gracefully parted diagonal curtain bangs framing Byakugo forehead seal
+      cv.fillShaded(f.north.x + 5, f.north.y + 1, 6, 6, '#F7D2B4', { noise: 0, topLight: 0.03, botDark: -0.04 });
+      cv.paintHair(f.north.x, f.north.y, f.north.w, 1, '#F4CE52', { smooth: true });
+      cv.paintHair(f.north.x, f.north.y + 1, 5, 4, '#F4CE52', { sheenY: 0.45 });
+      cv.paintHair(f.north.x + 11, f.north.y + 1, 5, 4, '#F4CE52', { sheenY: 0.45 });
+      // Tapered curving outer curtain strands sweeping smoothly past temples
+      cv.rect(f.north.x + 4, f.north.y + 1, 2, 1, '#F4CE52');
+      cv.rect(f.north.x + 10, f.north.y + 1, 2, 1, '#F4CE52');
+      cv.rect(f.north.x + 5, f.north.y + 2, 1, 1, '#E9C144');
+      cv.rect(f.north.x + 10, f.north.y + 2, 1, 1, '#E9C144');
+      cv.rect(f.north.x, f.north.y + 5, 3, 2, '#E9C144');
+      cv.rect(f.north.x + 13, f.north.y + 5, 3, 2, '#E9C144');
+      cv.rect(f.north.x + 3, f.north.y + 5, 1, 1, '#E2B638');
+      cv.rect(f.north.x + 12, f.north.y + 5, 1, 1, '#E2B638');
+      cv.rect(f.north.x, f.north.y + 7, 1, 3, '#DFB53A');
+      cv.rect(f.north.x + 15, f.north.y + 7, 1, 3, '#DFB53A');
+      // Sharp iconic violet diamond Byakugo no In seal centered on forehead
+      cv.px(f.north.x + 7, f.north.y + 3, '#A78BFA');
+      cv.px(f.north.x + 8, f.north.y + 3, '#A78BFA');
+      cv.rect(f.north.x + 6, f.north.y + 4, 4, 1, '#6D28D9');
+      cv.px(f.north.x + 7, f.north.y + 4, '#7C3AED');
       cv.px(f.north.x + 7, f.north.y + 5, '#4C1D95');
       cv.px(f.north.x + 8, f.north.y + 5, '#5B21B6');
-      cv.px(f.north.x + 7, f.north.y + 3, '#A78BFA');
-      // Soft blonde bangs parting cleanly to frame forehead seal
-      cv.rect(f.north.x, f.north.y, 6, 4, '#F3CB45');
-      cv.rect(f.north.x + 10, f.north.y, 6, 4, '#F3CB45');
-      cv.rect(f.north.x + 5, f.north.y + 4, 1, 2, '#EAB308');
-      cv.rect(f.north.x + 10, f.north.y + 4, 1, 2, '#EAB308');
     },
     onBody(cv, f) {
-      // Grey-blue kimono wrap V-neck + dark inner camisole shadow
-      cv.rect(f.north.x + 4, f.north.y, 8, 2, '#334155');
-      cv.rect(f.north.x + 5, f.north.y + 2, 6, 3, '#475569');
-      cv.rect(f.north.x + 6, f.north.y + 5, 4, 2, '#64748B');
-      cv.rect(f.north.x + 3, f.north.y, 2, 12, '#64748B');
-      cv.rect(f.north.x + 11, f.north.y, 2, 12, '#64748B');
-      // Crossed obi waist wrap
-      cv.fillShaded(f.north.x, f.north.y + 15, f.north.w, 6, '#334155', { noise: 0.04 });
-      cv.rect(f.north.x, f.north.y + 16, f.north.w, 1, '#64748B');
+      // Clean kimono V-neck wrap revealing upper neckline & Hashirama's emerald crystal necklace!
+      cv.rect(f.north.x + 5, f.north.y, 6, 3, '#F7D2B4');
+      cv.rect(f.north.x + 6, f.north.y + 3, 4, 2, '#EBC09D');
+      // Dark blue-grey kimono wrap lapel lines crossing diagonally
+      cv.rect(f.north.x + 3, f.north.y, 2, 12, '#7D889A');
+      cv.rect(f.north.x + 11, f.north.y, 2, 12, '#7D889A');
+      cv.rect(f.north.x + 4, f.north.y + 3, 2, 3, '#6C788B');
+      cv.rect(f.north.x + 10, f.north.y + 3, 2, 3, '#6C788B');
+      // First Hokage's iconic teal-emerald crystal necklace!
+      cv.px(f.north.x + 5, f.north.y, '#1F2937');
+      cv.px(f.north.x + 10, f.north.y, '#1F2937');
+      cv.px(f.north.x + 6, f.north.y + 1, '#1F2937');
+      cv.px(f.north.x + 9, f.north.y + 1, '#1F2937');
+      cv.rect(f.north.x + 7, f.north.y + 2, 2, 3, '#10B981');
+      cv.px(f.north.x + 7, f.north.y + 2, '#6EE7B7');
+      cv.px(f.north.x + 8, f.north.y + 4, '#047857');
+      // Wide traditional dark obi waist wrap with subtle sash folds
+      for (const face of [f.north, f.south, f.east, f.west]) {
+        cv.fillShaded(face.x, face.y + 14, face.w, 8, '#2E3A4C', { noise: 0, topLight: 0.08, botDark: -0.14 });
+        cv.rect(face.x, face.y + 15, face.w, 1, '#475569');
+        cv.rect(face.x, face.y + 19, face.w, 1, '#1E293B');
+      }
+      // Subtle knot bow accent at back of obi
+      cv.rect(f.south.x + 5, f.south.y + 15, 6, 4, '#3B4A61');
+      cv.rect(f.south.x + 7, f.south.y + 16, 2, 2, '#1E293B');
     },
     onArm(cv, f) {
-      // Nail polish detail + green wide haori cuffs
-      cv.rect(f.north.x, f.north.y + 16, f.north.w, 2, '#0F5132');
-      cv.rect(f.south.x, f.south.y + 16, f.south.w, 2, '#0F5132');
-      cv.rect(f.east.x, f.east.y + 16, f.east.w, 2, '#0F5132');
-      cv.rect(f.west.x, f.west.y + 16, f.west.w, 2, '#0F5132');
+      // Wide sage-green haori sleeve cuff band
+      for (const face of [f.north, f.south, f.east, f.west]) {
+        cv.rect(face.x, face.y + 12, face.w, 2, '#1B4332');
+        cv.rect(face.x, face.y + 11, face.w, 1, '#40916C');
+      }
     },
   });
 
-  // Sculpted blonde crown volume & side locks framing cheeks cleanly
-  b.addBox('head', [-4, 31, -4], [8, 1, 8], { inflate: 0.35, color: '#F3CB45', noise: 0.07 });
-  b.addBox('head', [-4.6, 22, -4.1], [1, 9, 2], { exactSize: [1.2, 9, 2], color: '#F5D04E', noise: 0.06 });
-  b.addBox('head', [3.4, 22, -4.1], [1, 9, 2], { exactSize: [1.2, 9, 2], color: '#F5D04E', noise: 0.06 });
-  // Lower long ponytail gathered at back with dark hair band + flowing lock
-  b.addBox('head', [-2, 26, 3.8], [4, 2, 2], { exactSize: [4, 2, 2], color: '#1E293B', noise: 0.04 }); // hair tie
-  b.addBox('head', [-3, 18, 4.2], [6, 9, 2], { color: '#F3CB45', noise: 0.08, pivot: [0, 27, 4.5], rotation: [12, 0, 0] });
-  b.addBox('head', [-2, 11, 5.4], [4, 8, 2], { color: '#EAB308', noise: 0.09, pivot: [0, 18, 5.5], rotation: [10, 0, 0] });
+  // Soft rounded crown sheen (NO overhanging flat square lid!) + delicate flush cheek-framing bangs connecting cleanly to crown
+  b.addBox('head', [-3.65, 31.85, -3.65], [7, 1, 7], { exactSize: [7.3, 0.55, 7.3], color: '#F6D665', isHair: true, smoothHair: true });
+  b.addBox('head', [-4.22, 23.6, -3.95], [1, 8, 2], { exactSize: [0.7, 8.0, 1.45], color: '#F5CE4E', isHair: true, smoothHair: true, pivot: [-3.9, 31.4, -3.2], rotation: [0, 0, 2] });
+  b.addBox('head', [3.52, 23.6, -3.95], [1, 8, 2], { exactSize: [0.7, 8.0, 1.45], color: '#F5CE4E', isHair: true, smoothHair: true, pivot: [3.9, 31.4, -3.2], rotation: [0, 0, -2] });
+  // Smooth nape hair sheet gathering gracefully toward the twin low ponytails
+  b.addBox('head', [-3.9, 24.4, 3.35], [8, 6, 1], { exactSize: [7.8, 5.8, 0.85], color: '#ECC241', isHair: true, smoothHair: true });
+  // Canon TWO continuous straight low ponytails with violet ties — shifted cleanly OUTWARD so the entire 賭 kanji stays 100% unobstructed!
+  for (const sign of [-1, 1]) {
+    const tieX = sign < 0 ? -4.7 : 3.0;
+    const tailX = sign < 0 ? -4.85 : 2.95;
+    b.addBox('head', [tieX, 24.6, 3.6], [2, 2, 1], { exactSize: [1.7, 1.4, 1.25], color: '#4C1D95', noise: 0 });
+    b.addBox('head', [tailX, 13.8, 3.9], [2, 11, 1], { exactSize: [1.9, 11.2, 1.2], color: '#F4CE52', isHair: true, smoothHair: true, pivot: [sign * 3.85, 25.0, 4.4], rotation: [4.5, 0, sign * 4] }, (cv, f) => {
+      // Soft tapered tip shadow on bottom 3 rows
+      cv.rect(f.south.x, f.south.y + f.south.h - 3, f.south.w, 3, '#DCAC30');
+      cv.rect(f.north.x, f.north.y + f.north.h - 3, f.north.w, 3, '#DCAC30');
+    });
+  }
 
-  // Open Green Hokage Haori Cloak (standing collar + front lapels + flowing back coat with 賭 kanji!)
-  b.addBox('body', [-5, 23, 2], [10, 3, 1], { color: '#166534', pivot: [0, 23.2, 2.5], rotation: [-12, 0, 0] }, (cv, f) => {
-    cv.rect(f.north.x, f.north.y, f.north.w, 1, '#D1D5DB');
+  // Open Sage-Green Fifth Hokage Haori Cloak (sleeker drape so ponytails stay 100% clear behind it!)
+  b.addBox('body', [-4.6, 23, 1.9], [9, 3, 1], { exactSize: [9.2, 2.6, 1], color: '#24583D', pivot: [0, 23.2, 2.4], rotation: [-10, 0, 0] }, (cv, f) => {
+    cv.rect(f.north.x, f.north.y, f.north.w, 1, '#40916C');
   });
-  b.addBox('body', [-5, 23, -2], [1, 3, 5], { color: '#166534', pivot: [-4.5, 23.2, 0.5], rotation: [0, 0, -10] });
-  b.addBox('body', [4, 23, -2], [1, 3, 5], { color: '#166534', pivot: [4.5, 23.2, 0.5], rotation: [0, 0, 10] });
-  // Left/right open haori front panels (tapered cleanly at mid-thigh so legs animate without clipping)
-  b.addBox('body', [-4.4, 8, -2.5], [3, 16, 1], { color: '#15803D', pivot: [-3, 24, -2], rotation: [-4, 0, 2] }, (cv, f) => {
-    cv.rect(f.north.x + 5, f.north.y, 1, f.north.h, '#CBD5E1');
+  b.addBox('body', [-4.6, 23, -2], [1, 3, 4], { exactSize: [1, 2.5, 4.4], color: '#24583D', pivot: [-4.1, 23.2, 0.2], rotation: [0, 0, -8] });
+  b.addBox('body', [3.6, 23, -2], [1, 3, 4], { exactSize: [1, 2.5, 4.4], color: '#24583D', pivot: [4.1, 23.2, 0.2], rotation: [0, 0, 8] });
+  // Tapered open front haori panels (smooth sage green, zero chunky white stripe!)
+  b.addBox('body', [-4.3, 8.5, -2.45], [3, 15, 1], { exactSize: [2.7, 15.2, 0.9], color: '#2E6F4E', pivot: [-3, 23.8, -2], rotation: [-3, 0, 1] }, (cv, f) => {
+    cv.paintClothFolds(f.north.x, f.north.y, f.north.w, f.north.h, '#2E6F4E', -0.1);
+    cv.rect(f.north.x + f.north.w - 1, f.north.y, 1, f.north.h, '#1B4332');
   });
-  b.addBox('body', [1.4, 8, -2.5], [3, 16, 1], { color: '#15803D', pivot: [3, 24, -2], rotation: [-4, 0, -2] }, (cv, f) => {
-    cv.rect(f.north.x, f.north.y, 1, f.north.h, '#CBD5E1');
+  b.addBox('body', [1.6, 8.5, -2.45], [3, 15, 1], { exactSize: [2.7, 15.2, 0.9], color: '#2E6F4E', pivot: [3, 23.8, -2], rotation: [-3, 0, -1] }, (cv, f) => {
+    cv.paintClothFolds(f.north.x, f.north.y, f.north.w, f.north.h, '#2E6F4E', -0.1);
+    cv.rect(f.north.x, f.north.y, 1, f.north.h, '#1B4332');
   });
-  // Iconic back haori panel with black/white 賭 (gamble) diamond crest
-  b.addBox('body', [-5, 4, 2.2], [10, 20, 1], { color: '#15803D', pivot: [0, 23.5, 2.5], rotation: [8, 0, 0] }, (cv, f) => {
-    const cx = f.south.x + 10;
-    const cy = f.south.y + 18;
-    // White-bordered circle emblem
-    cv.rect(cx - 5, cy - 5, 10, 10, '#F1F5F9');
-    cv.rect(cx - 4, cy - 4, 8, 8, '#0F172A');
-    // Stylized kanji strokes inside emblem
-    cv.rect(cx - 3, cy - 2, 2, 5, '#F8FAFC');
-    cv.rect(cx + 1, cy - 3, 2, 6, '#F8FAFC');
-    cv.rect(cx - 3, cy, 6, 1, '#F8FAFC');
-    cv.rect(cx, cy - 3, 1, 2, '#F8FAFC');
+  // Iconic back haori panel with clean black circular crest + sharp white 賭 (gamble) kanji!
+  b.addBox('body', [-4.8, 4.5, 2.1], [10, 19, 1], { exactSize: [9.6, 19, 0.9], color: '#2E6F4E', pivot: [0, 23.5, 2.4], rotation: [3, 0, 0] }, (cv, f) => {
+    cv.paintClothFolds(f.south.x, f.south.y, f.south.w, f.south.h, '#2E6F4E', -0.09);
+    const cx = f.south.x + Math.floor(f.south.w / 2);
+    const cy = f.south.y + 17;
+    // Crisp dark rounded-circle emblem with subtle trim
+    cv.rect(cx - 5, cy - 6, 10, 12, '#0F172A');
+    cv.rect(cx - 6, cy - 4, 12, 8, '#0F172A');
+    cv.rect(cx - 5, cy - 5, 10, 10, '#111827');
+    // Sharp legible white strokes for 賭 (left radical 貝 + right radical 者)
+    cv.rect(cx - 4, cy - 3, 1, 5, '#F8FAFC');
+    cv.rect(cx - 2, cy - 3, 1, 5, '#F8FAFC');
+    cv.px(cx - 3, cy - 3, '#F8FAFC');
+    cv.px(cx - 3, cy - 1, '#F8FAFC');
+    cv.px(cx - 3, cy + 1, '#F8FAFC');
+    cv.px(cx - 4, cy + 3, '#F8FAFC');
+    cv.px(cx - 2, cy + 3, '#F8FAFC');
+    cv.rect(cx, cy - 3, 4, 1, '#F8FAFC');
+    cv.rect(cx + 2, cy - 4, 1, 3, '#F8FAFC');
+    cv.rect(cx, cy - 1, 4, 1, '#F8FAFC');
+    cv.rect(cx + 1, cy + 1, 3, 3, '#F8FAFC');
+    cv.px(cx + 2, cy + 2, '#111827');
+    // Clean bottom hem
+    cv.rect(f.south.x, f.south.y + f.south.h - 2, f.south.w, 2, '#1B4332');
   });
-  // Flowing side haori wings
-  b.addBox('body', [-5, 6, -2], [1, 17, 5], { color: '#166534', pivot: [-4.5, 23, 0.5], rotation: [0, 0, 5] });
-  b.addBox('body', [4, 6, -2], [1, 17, 5], { color: '#166534', pivot: [4.5, 23, 0.5], rotation: [0, 0, -5] });
+  // Smooth side haori drapes
+  b.addBox('body', [-4.8, 6.5, -2], [1, 17, 4], { exactSize: [0.9, 17, 4.4], color: '#24583D', pivot: [-4.4, 23, 0.2], rotation: [0, 0, 3] });
+  b.addBox('body', [3.9, 6.5, -2], [1, 17, 4], { exactSize: [0.9, 17, 4.4], color: '#24583D', pivot: [4.4, 23, 0.2], rotation: [0, 0, -3] });
 
   b.finish({ w: 2.5, h: 3.3, offY: 1.45 });
 }
 
 // =========================================================================
-// 2. THƯƠNG NHÂN TENTEN (npc_merchant)
+// 2. THƯƠNG NHÂN TENTEN (npc_merchant) — Canon Shippuden White Qipao & Red Hakama!
 // =========================================================================
 {
   const b = createEntityBuilder('npc_merchant', 'geometry.naruto_npc_merchant');
   b.addBaseHumanoid({
-    skin: '#F3C7A6',
-    hair: '#5A3825',
-    iris: '#451A03',
-    pupil: '#1C0A00',
-    mouth: '#DC6B7B',
+    skin: '#F5CBB0',
+    hair: '#4E3224', // dark chocolate brown
+    iris: '#5C3419', // warm brown eyes
+    pupil: '#1C0D04',
+    mouth: '#D06E78',
     blush: true,
     eyeY: 8,
-    brow: '#3D2417',
-    torso: '#F472B6',
-    sleeve: '#FCE7F3',
-    hand: '#F3C7A6',
-    pants: '#1E293B',
-    boots: '#0F172A',
-    bootH: 6,
-    legWrap: '#E2E8F0',
-    belt: '#881337',
-    buckle: '#FBBF24',
+    eyeHeight: 3,
+    brow: '#3B2318',
+    torso: '#F3F5F8', // CANON Shippuden WHITE Chinese qipao blouse!
+    sleeve: '#F3F5F8', // WHITE long sleeves with red cuff trim
+    hand: '#F5CBB0',
+    handH: 5,
+    pants: '#B91C1C', // CANON Shippuden RED puffy hakama trousers!
+    boots: '#111827', // black open-toed shinobi sandals
+    bootH: 5,
+    legWrap: '#F1F5F9', // white shinobi bandages
+    belt: '#991B1B', // deep crimson waist sash
+    buckle: null,
     sideHairDrop: 10,
     onHead(cv, f) {
-      b.drawKonohaBand(cv, f.north, '#1E3A8A', '#CBD5E1', 2, 4);
-      cv.fillShaded(f.east.x, f.east.y + 2, f.east.w, 4, '#1E3A8A', { noise: 0.04 });
-      cv.fillShaded(f.west.x, f.west.y + 2, f.west.w, 4, '#1E3A8A', { noise: 0.04 });
-      cv.fillShaded(f.south.x, f.south.y + 2, f.south.w, 4, '#1E3A8A', { noise: 0.04 });
+      // Soft dark-brown bangs beneath headband
+      cv.paintHair(f.north.x, f.north.y, f.north.w, 3, '#4E3224', { sheenY: 0.4 });
+      cv.rect(f.north.x, f.north.y + 5, 2, 3, '#4E3224');
+      cv.rect(f.north.x + 14, f.north.y + 5, 2, 3, '#4E3224');
+      // CANON Shippuden BLACK Konoha forehead protector with crisp silver plate
+      b.drawKonohaBand(cv, f.north, '#1D222D', '#D1D5DB', 2, 4);
+      cv.fillShaded(f.east.x, f.east.y + 2, f.east.w, 4, '#1D222D', { noise: 0 });
+      cv.fillShaded(f.west.x, f.west.y + 2, f.west.w, 4, '#1D222D', { noise: 0 });
+      cv.fillShaded(f.south.x, f.south.y + 2, f.south.w, 4, '#1D222D', { noise: 0 });
     },
     onBody(cv, f) {
-      // Crisp Chinese qipao white diagonal trim & frog buttons
-      cv.rect(f.north.x + 2, f.north.y, 12, 2, '#BE123C');
-      cv.rect(f.north.x + 3, f.north.y + 2, 10, 2, '#FBCFE8');
-      cv.rect(f.north.x + 7, f.north.y + 4, 2, 14, '#BE123C');
-      cv.px(f.north.x + 8, f.north.y + 6, '#FBBF24');
-      cv.px(f.north.x + 8, f.north.y + 10, '#FBBF24');
-      cv.px(f.north.x + 8, f.north.y + 14, '#FBBF24');
+      // Crisp crimson-red Chinese qipao trim, mandarin collar band & frog buttons!
+      cv.rect(f.north.x, f.north.y, f.north.w, 2, '#B91C1C');
+      cv.rect(f.north.x + 7, f.north.y + 2, 2, 16, '#B91C1C');
+      // Diagonal traditional qipao overlap trim
+      for (let i = 0; i < 4; i++) {
+        cv.rect(f.north.x + 8 + i, f.north.y + 2 + i, 2, 1, '#DC2626');
+      }
+      // Red frog button knots
+      cv.rect(f.north.x + 6, f.north.y + 5, 4, 1, '#991B1B');
+      cv.rect(f.north.x + 6, f.north.y + 9, 4, 1, '#991B1B');
+      cv.rect(f.north.x + 6, f.north.y + 13, 4, 1, '#991B1B');
+      // Subtle gold fastener dot on buttons
+      cv.px(f.north.x + 8, f.north.y + 5, '#F59E0B');
+      cv.px(f.north.x + 8, f.north.y + 9, '#F59E0B');
+      cv.px(f.north.x + 8, f.north.y + 13, '#F59E0B');
+      // Back shoulder seam & crimson hem
+      cv.rect(f.south.x, f.south.y, f.south.w, 2, '#B91C1C');
     },
     onArm(cv, f) {
-      // Crimson fingerless wrist guards
+      // Crisp crimson cuffs + CANON Shippuden BLACK fingerless gloves!
       for (const face of [f.north, f.south, f.east, f.west]) {
-        cv.fillShaded(face.x, face.y + 14, face.w, 5, '#9F1239', { noise: 0.04 });
-        cv.rect(face.x, face.y + 14, face.w, 1, '#FBCFE8');
+        cv.rect(face.x, face.y + 12, face.w, 2, '#B91C1C'); // red sleeve cuff trim
+        cv.fillShaded(face.x, face.y + 14, face.w, 5, '#1D222D', { noise: 0, topLight: 0.08, botDark: -0.1 });
+        cv.rect(face.x, face.y + 19, face.w, 2, '#F5CBB0'); // exposed fingertips
+      }
+    },
+    onLeg(cv, f) {
+      // White bandage thigh strap wrapping upper red hakama pants
+      for (const face of [f.north, f.south, f.east, f.west]) {
+        cv.ditherStripe(face.x, face.y + 1, face.w, 3, '#F1F5F9', '#CBD5E1', false, 1);
       }
     },
   });
 
-  // Iconic twin Chinese hair buns + silk covers + hanging red ribbons (framed forward for instant recognition!)
+  // Smooth rounded twin Chinese odango hair buns tucked neatly at upper head corners (NOT floating!)
   for (const sign of [-1, 1]) {
-    const bx = sign < 0 ? -7.2 : 4.2;
-    b.addBox('head', [bx, 28.5, -2.1], [3, 3, 3], { inflate: 0.25, color: '#5A3825', noise: 0.08 }, (cv, f) => {
+    const bx = sign < 0 ? -5.8 : 2.8;
+    b.addBox('head', [bx, 28.6, -1.6], [3, 3, 3], { exactSize: [2.8, 3.0, 2.8], color: '#4E3224', isHair: true }, (cv, f) => {
       for (const face of [f.north, f.south, f.east, f.west]) {
-        cv.rect(face.x, face.y + 3, face.w, 2, '#DC2626');
+        cv.rect(face.x, face.y + 4, face.w, 1, '#B91C1C'); // neat red hair-bun band
       }
-      cv.fillShaded(f.up.x, f.up.y, f.up.w, f.up.h, '#784830', { noise: 0.06 });
     });
-    b.addBox('head', [sign < 0 ? -6.5 : 5.5, 24.5, -1.2], [1, 4, 1], { color: '#DC2626' });
+    // Compact side tuft peeking neatly under buns
+    b.addBox('head', [sign < 0 ? -4.7 : 3.9, 25.0, -3.9], [1, 4, 2], { exactSize: [0.85, 3.6, 1.4], color: '#5A3A2A', isHair: true });
   }
-  // High mandarin collar
-  b.addBox('body', [-3.5, 23, -2.5], [7, 2, 5], { color: '#BE123C' });
-  // Flared pink qipao waist skirt flaps
-  b.addBox('body', [-4, 9, -2.4], [8, 4, 1], { color: '#EC4899', pivot: [0, 13, -2], rotation: [-10, 0, 0] }, (cv, f) => {
-    cv.rect(f.north.x, f.north.y + 6, f.north.w, 2, '#FBCFE8');
+  // Trailing black headband knot tails behind head
+  b.addBox('head', [-1.4, 25.5, 4.0], [1, 4, 1], { exactSize: [0.9, 4.2, 0.8], color: '#1D222D', pivot: [-1, 29.2, 4.0], rotation: [20, 0, -14] });
+  b.addBox('head', [0.5, 25.0, 4.0], [1, 5, 1], { exactSize: [0.9, 4.8, 0.8], color: '#272E3B', pivot: [1, 29.2, 4.0], rotation: [24, 0, 12] });
+  // Crisp red mandarin high collar
+  b.addBox('body', [-3.2, 23, -2.2], [6, 2, 4], { exactSize: [6.4, 1.6, 4.4], color: '#B91C1C', noise: 0 });
+  // Flared white-and-red qipao bottom flaps over red hakama pants!
+  b.addBox('body', [-4.1, 9.5, -2.35], [8, 4, 1], { exactSize: [8.2, 3.6, 0.85], color: '#F3F5F8', pivot: [0, 13, -2], rotation: [-7, 0, 0] }, (cv, f) => {
+    cv.rect(f.north.x, f.north.y + 6, f.north.w, 2, '#B91C1C');
+    cv.rect(f.north.x + 7, f.north.y, 2, 8, '#B91C1C');
   });
-  b.addBox('body', [-4, 9, 1.6], [8, 4, 1], { color: '#EC4899', pivot: [0, 13, 2], rotation: [10, 0, 0] }, (cv, f) => {
-    cv.rect(f.south.x, f.south.y + 6, f.south.w, 2, '#FBCFE8');
+  b.addBox('body', [-4.1, 9.5, 1.5], [8, 4, 1], { exactSize: [8.2, 3.6, 0.85], color: '#F3F5F8', pivot: [0, 13, 2], rotation: [7, 0, 0] }, (cv, f) => {
+    cv.rect(f.south.x, f.south.y + 6, f.south.w, 2, '#B91C1C');
   });
-  // Giant weapon-summoning scroll strapped diagonally across back (tall enough to peek over shoulder!)
-  b.addBox('body', [-2, 12, 2.4], [4, 18, 4], { color: '#FEF3C7', pivot: [0, 19.5, 4.2], rotation: [0, 0, -34] }, (cv, f) => {
+  // Giant canon weapon-summoning scroll strapped diagonally across back (olive-tan parchment + dark green/gold caps!)
+  b.addBox('body', [-2, 11.5, 2.3], [4, 19, 3], { exactSize: [3.6, 19, 3.2], color: '#EFE3C8', pivot: [0, 19.5, 3.8], rotation: [0, 0, -32] }, (cv, f) => {
     for (const face of [f.north, f.south, f.east, f.west]) {
-      cv.fillShaded(face.x, face.y + 4, face.w, 28, '#B91C1C', { noise: 0.05 });
-      cv.rect(face.x, face.y + 6, face.w, 2, '#FBBF24');
-      cv.rect(face.x, face.y + 28, face.w, 2, '#FBBF24');
-      cv.rect(face.x + 2, face.y + 15, 4, 4, '#0F172A');
-      cv.rect(face.x + 3, face.y + 16, 2, 2, '#FEF3C7');
+      // Olive-green outer casing band & gold trim rings
+      cv.fillShaded(face.x, face.y + 3, face.w, 30, '#D9C5A0', { noise: 0, topLight: 0.08, botDark: -0.1 });
+      cv.rect(face.x, face.y + 4, face.w, 3, '#4D6B45');
+      cv.rect(face.x, face.y + 7, face.w, 1, '#D97706');
+      cv.rect(face.x, face.y + 28, face.w, 3, '#4D6B45');
+      cv.rect(face.x, face.y + 27, face.w, 1, '#D97706');
+      // Center sealing kanji band
+      cv.rect(face.x, face.y + 15, face.w, 6, '#365314');
+      cv.rect(face.x + 2, face.y + 16, 4, 4, '#FEF3C7');
+      cv.px(face.x + 3, face.y + 17, '#1F2937');
+      cv.px(face.x + 4, face.y + 18, '#1F2937');
     }
-    cv.fillShaded(f.up.x, f.up.y, f.up.w, f.up.h, '#92400E', { noise: 0.05 });
-    cv.fillShaded(f.down.x, f.down.y, f.down.w, f.down.h, '#92400E', { noise: 0.05 });
+    cv.fillShaded(f.up.x, f.up.y, f.up.w, f.up.h, '#78350F', { noise: 0 });
+    cv.fillShaded(f.down.x, f.down.y, f.down.w, f.down.h, '#78350F', { noise: 0 });
   });
-  // Hip weapon pouch & right thigh holster
-  b.addBox('body', [3.6, 10.5, -1.5], [2, 3, 3], { color: '#92400E' });
-  b.addBox('rightLeg', [-4.6, 6, -1.5], [1, 3, 3], { color: '#1E293B' });
+  // Hip ninja weapon pouch & right thigh holster
+  b.addBox('body', [3.7, 10.5, -1.3], [2, 3, 3], { exactSize: [1.6, 2.8, 2.6], color: '#451A03' });
+  b.addBox('rightLeg', [-4.5, 6.2, -1.3], [1, 3, 3], { exactSize: [0.9, 2.8, 2.6], color: '#1D222D' });
 
   b.finish({ w: 2.5, h: 3.3, offY: 1.45 });
 }
 
 // =========================================================================
-// 3. CHỦ QUÁN ICHIRAKU / TEUCHI (npc_ramen)
+// 3. CHỦ QUÁN ICHIRAKU / TEUCHI (npc_ramen) — Canon Ramen Chef with Closed Smiling Eyes!
 // =========================================================================
 {
   const b = createEntityBuilder('npc_ramen', 'geometry.naruto_npc_ramen');
   b.addBaseHumanoid({
-    skin: '#EFC29C',
-    hair: '#4B5563',
-    iris: '#1F2937',
-    pupil: '#0B0F17',
-    mouth: '#9A3412',
+    skin: '#F1C6A1',
+    hair: '#4B5563', // salt-and-pepper dark grey hair
+    eyeStyle: 'closed_smile', // ICONIC permanently closed warm smiling eyes!
+    drawBrows: true,
     eyeY: 8,
-    eyeHeight: 2, // friendly squinting smile!
     brow: '#374151',
-    torso: '#F8FAFC', // crisp white ramen chef coat
+    mouth: '#9A4834',
+    torso: '#F8FAFC', // crisp white Japanese chef happi tunic
     sleeve: '#F8FAFC',
-    hand: '#EFC29C',
-    handH: 9, // rolled-up sleeves!
-    cuff: '#374151',
-    pants: '#1F2937',
-    boots: '#451A03',
+    hand: '#F1C6A1',
+    handH: 9, // rolled-up sleeves for cooking ramen!
+    cuff: '#CBD5E1',
+    pants: '#374151', // medium dark charcoal trousers
+    boots: '#452414', // dark brown kitchen clogs/shoes
     bootH: 5,
     closedBoots: true,
-    belt: '#B91C1C',
-    buckle: '#F8FAFC',
-    sideHairDrop: 7,
+    belt: '#1E3A5F', // deep indigo apron sash
+    buckle: null,
+    sideHairDrop: 8,
+    backHairDrop: 10,
     onHead(cv, f) {
-      // Friendly rosy wrinkles & broad warm grin
-      cv.rect(f.north.x + 2, f.north.y + 11, 2, 1, '#D89E79');
-      cv.rect(f.north.x + 12, f.north.y + 11, 2, 1, '#D89E79');
-      cv.rect(f.north.x + 5, f.north.y + 13, 6, 1, '#7C2D12');
-      cv.rect(f.north.x + 6, f.north.y + 14, 4, 1, '#F8FAFC'); // cheerful teeth grin!
-      // White chef headband wrap
-      cv.fillShaded(f.north.x, f.north.y + 1, f.north.w, 4, '#F8FAFC', { noise: 0.03 });
-      cv.fillShaded(f.east.x, f.east.y + 1, f.east.w, 4, '#F8FAFC', { noise: 0.03 });
-      cv.fillShaded(f.west.x, f.west.y + 1, f.west.w, 4, '#F8FAFC', { noise: 0.03 });
-      cv.fillShaded(f.south.x, f.south.y + 1, f.south.w, 4, '#F8FAFC', { noise: 0.03 });
-      cv.rect(f.north.x, f.north.y + 5, f.north.w, 1, '#CBD5E1');
+      // Friendly warm smile + subtle laugh lines
+      cv.px(f.north.x + 2, f.north.y + 10, '#DCA57E');
+      cv.px(f.north.x + 13, f.north.y + 10, '#DCA57E');
+      cv.rect(f.north.x + 5, f.north.y + 13, 6, 1, '#9A4834');
+      cv.rect(f.north.x + 6, f.north.y + 14, 4, 1, '#F8FAFC'); // cheerful grin
+      cv.px(f.north.x + 5, f.north.y + 12, '#DC9F7C');
+      cv.px(f.north.x + 10, f.north.y + 12, '#DC9F7C');
+      // Crisp white headband rim (hachimaki)
+      for (const face of [f.north, f.east, f.west, f.south]) {
+        cv.fillShaded(face.x, face.y + 1, face.w, 4, '#F8FAFC', { noise: 0, topLight: 0.05, botDark: -0.08 });
+        cv.rect(face.x, face.y + 4, face.w, 1, '#DC2626'); // crisp red Ichiraku trim stripe
+      }
+      // Subtle peeking side hair tufts under cap
+      cv.rect(f.east.x + 2, f.east.y + 5, 10, 3, '#4B5563');
+      cv.rect(f.west.x + 4, f.west.y + 5, 10, 3, '#4B5563');
+      cv.rect(f.south.x, f.south.y + 5, f.south.w, 5, '#4B5563');
     },
     onBody(cv, f) {
-      // Crisp crossed white chef coat lapel & warm neck opening (no dark floating square)
-      cv.rect(f.north.x + 5, f.north.y, 6, 3, '#EFC29C');
-      cv.rect(f.north.x + 4, f.north.y, 2, 5, '#CBD5E1');
-      cv.rect(f.north.x + 10, f.north.y, 2, 5, '#CBD5E1');
-      cv.rect(f.north.x + 6, f.north.y + 3, 4, 2, '#CBD5E1');
+      // Crisp Japanese crossed white chef lapel & warm neck V-opening
+      cv.rect(f.north.x + 5, f.north.y, 6, 3, '#F1C6A1');
+      cv.rect(f.north.x + 4, f.north.y, 2, 7, '#CBD5E1');
+      cv.rect(f.north.x + 10, f.north.y, 2, 7, '#CBD5E1');
+      cv.rect(f.north.x + 5, f.north.y + 3, 6, 2, '#E2E8F0');
+      cv.rect(f.north.x + 7, f.north.y + 5, 2, 4, '#1E3A5F'); // crisp indigo inner collar trim
+      // Small crimson Ichiraku ramen crest badge on left chest
+      cv.rect(f.north.x + 10, f.north.y + 7, 3, 3, '#DC2626');
+      cv.px(f.north.x + 11, f.north.y + 8, '#FEF3C7');
+    },
+    onArm(cv, f) {
+      for (const face of [f.north, f.south, f.east, f.west]) {
+        cv.rect(face.x, face.y + 10, face.w, 2, '#E2E8F0'); // rolled white cuff fold
+      }
     },
   });
 
-  // Tall sculpted Ichiraku Chef Hat (balanced height pleated toque + crisp red trim + back knot tails!)
-  b.addBox('head', [-4, 30, -4], [8, 3, 8], { inflate: 0.4, color: '#F8FAFC', noise: 0.03 }, (cv, f) => {
+  // Compact, realistic Japanese Ichiraku ramen chef cap (low-profile, NOT a giant French tower!)
+  b.addBox('head', [-4, 30.8, -4], [8, 2, 8], { inflate: 0.35, color: '#F8FAFC', noise: 0 }, (cv, f) => {
     for (const face of [f.north, f.south, f.east, f.west]) {
-      cv.rect(face.x, face.y + 4, face.w, 1, '#DC2626'); // red Ichiraku trim band
+      cv.rect(face.x, face.y + 3, face.w, 1, '#DC2626');
     }
+    // Crisp Ichiraku red swirl emblem on front center of chef cap!
+    const cx = f.north.x + 8;
+    cv.rect(cx - 2, f.north.y, 4, 3, '#DC2626');
+    cv.rect(cx - 1, f.north.y + 1, 2, 1, '#FEF3C7');
   });
-  b.addBox('head', [-4, 33, -4], [8, 3, 8], { inflate: 0.58, color: '#F1F5F9', noise: 0.04 }, (cv, f) => {
+  b.addBox('head', [-3.6, 32.5, -3.6], [7, 2, 7], { exactSize: [7.2, 2.0, 7.2], color: '#F1F5F9', noise: 0 }, (cv, f) => {
     for (const face of [f.north, f.south, f.east, f.west]) {
-      for (let x = 2; x < face.w; x += 3) {
-        cv.rect(face.x + x, face.y + 1, 1, face.h - 2, '#CBD5E1'); // crisp chef hat pleats
+      for (let x = 2; x < face.w - 1; x += 4) {
+        cv.rect(face.x + x, face.y + 1, 1, face.h - 1, '#CBD5E1');
       }
     }
   });
-  b.addBox('head', [-1, 28.5, 4], [2, 3, 1], { color: '#F8FAFC', rotation: [18, 0, 0], pivot: [0, 31, 4] });
-  // Long white Ramen Chef Apron (bib + lower skirt + red sash emblem + waist towel!)
-  b.addBox('body', [-3, 13, -2.5], [6, 8, 1], { color: '#F8FAFC', noise: 0.03 }, (cv, f) => {
-    // Ichiraku red swirl emblem on bib
-    const cx = f.north.x + 6;
-    const cy = f.north.y + 8;
-    cv.rect(cx - 2, cy - 2, 5, 5, '#DC2626');
-    cv.rect(cx - 1, cy - 1, 3, 3, '#FEF3C7');
-    cv.px(cx, cy, '#DC2626');
-  });
-  b.addBox('body', [-4, 5, -2.7], [8, 9, 1], { color: '#F1F5F9', pivot: [0, 13.5, -2.4], rotation: [-5, 0, 0] }, (cv, f) => {
-    cv.rect(f.north.x, f.north.y + 15, f.north.w, 2, '#DC2626'); // bottom hem accent
-    cv.rect(f.north.x, f.north.y, f.north.w, 2, '#B91C1C'); // red apron belt
-  });
-  // White dish towel tucked into right hip belt
-  b.addBox('body', [-4.8, 8.5, -1.5], [1, 5, 3], { color: '#E2E8F0', pivot: [-4.5, 13.5, 0], rotation: [0, 0, 8] });
+  // Tied hachimaki bandana tails behind head
+  b.addBox('head', [-1.2, 27.5, 4.1], [1, 3, 1], { exactSize: [0.9, 3.0, 0.8], color: '#F8FAFC', pivot: [-0.8, 30.5, 4.1], rotation: [18, 0, -14] });
+  b.addBox('head', [0.4, 27.2, 4.1], [1, 3, 1], { exactSize: [0.9, 3.2, 0.8], color: '#E2E8F0', pivot: [0.8, 30.5, 4.1], rotation: [22, 0, 12] });
 
-  b.finish({ w: 2.5, h: 3.5, offY: 1.5 });
+  // Authentic deep indigo-navy ramen-ya waist apron (contrasts crisply with white chef shirt!)
+  b.addBox('body', [-4.1, 12.2, -2.3], [8, 2, 5], { exactSize: [8.2, 1.8, 4.6], color: '#1E3A5F', noise: 0 }, (cv, f) => {
+    cv.rect(f.north.x, f.north.y, f.north.w, 1, '#F8FAFC'); // crisp white apron drawstring
+  });
+  b.addBox('body', [-4.1, 4.8, -2.4], [8, 8, 1], { exactSize: [8.2, 8.0, 0.85], color: '#1E3A5F', pivot: [0, 12.6, -2], rotation: [-6.5, 0, 0] }, (cv, f) => {
+    cv.paintClothFolds(f.north.x, f.north.y, f.north.w, f.north.h, '#1E3A5F', -0.14);
+    // Front pocket seam
+    cv.rect(f.north.x + 10, f.north.y + 3, 5, 1, '#3B5E8C');
+    cv.rect(f.north.x + 10, f.north.y + 3, 1, 5, '#294973');
+    cv.rect(f.north.x + 14, f.north.y + 3, 1, 5, '#294973');
+    // Subtle white ramen logo stripe near bottom hem
+    cv.rect(f.north.x, f.north.y + f.north.h - 2, f.north.w, 1, '#E2E8F0');
+  });
+  // White kitchen dish towel tucked neatly at waist hip
+  b.addBox('body', [-4.7, 8.2, -1.2], [1, 5, 2], { exactSize: [0.9, 4.8, 2.4], color: '#F8FAFC', pivot: [-4.2, 12.6, 0], rotation: [0, 0, 6] });
+
+  b.finish({ w: 2.5, h: 3.35, offY: 1.45 });
 }
 
 // =========================================================================
-// 4. SƯ PHỤ KAKASHI (npc_sensei)
+// 4. SƯ PHỤ KAKASHI (npc_sensei) — Canon Shippuden Copy Ninja
 // =========================================================================
 {
   const b = createEntityBuilder('npc_sensei', 'geometry.naruto_npc_sensei');
   b.addBaseHumanoid({
-    skin: '#F3CBB0',
+    skin: '#F3CEB4',
     hair: '#CBD5E1',
     iris: '#1F2937',
-    pupil: '#020617',
-    mouth: null, // covered by navy mask!
-    eyeY: 8,
-    eyeHeight: 2,
-    brow: '#64748B',
-    skipRightEye: true, // viewer's right = Kakashi's left eye covered by slanted headband!
-    torso: '#2F5D50', // iconic Konoha Jonin flak vest green
-    sleeve: '#1E293B',
-    hand: '#1E293B', // fingerless combat gloves
-    handH: 6,
-    cuff: '#475569',
-    pants: '#1E293B',
-    boots: '#0F172A',
+    pupil: '#0F172A',
+    mouth: null, // covered seamlessly by navy face mask
+    eyeY: 7,
+    eyeStyle: 'relaxed',
+    drawBrows: false,
+    skipRightEye: true, // viewer's right = Kakashi's left eye covered by slanted headband
+    torso: '#3B6653', // smooth canon Konoha Jonin flak vest green
+    sleeve: '#1D2638', // dark navy shinobi shirt
+    hand: '#161C28', // dark fingerless combat gloves
+    handH: 5,
+    cuff: null,
+    pants: '#1D2638',
+    boots: '#141923',
     bootH: 6,
-    legWrap: '#E2E8F0',
-    belt: '#111827',
-    buckle: '#94A3B8',
-    sideHairDrop: 8,
+    belt: '#141923',
+    buckle: '#64748B',
+    sideHairDrop: 11,
+    backHairDrop: 11,
+    hideEars: true,
     onHead(cv, f) {
-      // Navy ninja face mask covering lower face cleanly right up under eyes
-      for (const face of [f.north, f.east, f.west]) {
-        cv.fillShaded(face.x, face.y + 9, face.w, 7, '#1E293B', { noise: 0.04, topLight: 0.14, botDark: -0.18 });
+      // Full rich ash-silver hair across top, sides, and back (zero flat Oreo band!)
+      cv.paintHair(f.up.x, f.up.y, f.up.w, f.up.h, '#C5D0DC', { smooth: true, topLight: 0.1, botDark: -0.06 });
+      cv.paintHair(f.south.x, f.south.y, f.south.w, 12, '#B2BFCF', { smooth: true, topLight: 0.08, botDark: -0.14 });
+      for (const side of [f.east, f.west]) {
+        cv.paintHair(side.x, side.y, side.w, 12, '#BCC8D8', { smooth: true, topLight: 0.08, botDark: -0.12 });
       }
-      cv.fillShaded(f.down.x, f.down.y, f.down.w, f.down.h, '#111827', { noise: 0.03 });
-      // Subtle nose ridge highlight on mask
-      cv.rect(f.north.x + 7, f.north.y + 10, 2, 2, '#334155');
-      // Dark headband cloth band wrapping slanted over his left eye (viewer right)
-      cv.fillShaded(f.north.x, f.north.y + 1, f.north.w, 5, '#1E293B', { noise: 0.04 });
-      cv.fillShaded(f.north.x + 8, f.north.y + 5, 8, 5, '#1E293B', { noise: 0.04 });
-      cv.fillShaded(f.east.x, f.east.y + 1, f.east.w, 5, '#1E293B', { noise: 0.04 });
-      cv.fillShaded(f.west.x, f.west.y + 1, f.west.w, 5, '#1E293B', { noise: 0.04 });
-      cv.fillShaded(f.south.x, f.south.y + 1, f.south.w, 5, '#1E293B', { noise: 0.04 });
+      // Subtle silver hair hairline along very top of forehead
+      cv.paintHair(f.north.x, f.north.y, f.north.w, 2, '#C0CCDA', { smooth: true });
+      cv.rect(f.north.x, f.north.y + 2, 1, 4, '#C5D0DC');
+      cv.rect(f.north.x + 15, f.north.y + 2, 1, 3, '#BCC8D8');
+
+      // Calm sharp angled silver-slate eyebrows (no painted eyepatch cloth underneath 3D headband!)
+      cv.rect(f.north.x + 2, f.north.y + 5, 3, 1, '#58677E');
+      cv.rect(f.north.x + 4, f.north.y + 6, 2, 1, '#475569');
+      cv.rect(f.north.x + 11, f.north.y + 5, 3, 1, '#58677E');
+      cv.rect(f.north.x + 10, f.north.y + 6, 2, 1, '#475569');
+
+      // Canon manga left eye beneath the 3D diagonal headband: clean skin + faint vertical scar + calm closed eyelid
+      cv.rect(f.north.x + 10, f.north.y + 8, 4, 1, '#5A3F32');
+      cv.px(f.north.x + 12, f.north.y + 6, '#C98F78');
+      cv.px(f.north.x + 12, f.north.y + 7, '#BE826A');
+      cv.px(f.north.x + 12, f.north.y + 9, '#BE826A');
+      cv.px(f.north.x + 12, f.north.y + 10, '#C98F78');
+
+      // Slate-navy base backing beneath the 3D mask (zero skin leaks from any angle!)
+      cv.fillShaded(f.north.x, f.north.y + 11, f.north.w, 5, '#222F45', { noise: 0, topLight: 0.06, botDark: -0.14 });
+      for (const face of [f.east, f.west, f.south]) {
+        cv.fillShaded(face.x, face.y + 11, face.w, 5, '#1D283C', { noise: 0, topLight: 0.04, botDark: -0.14 });
+      }
+      cv.fillShaded(f.down.x, f.down.y, f.down.w, f.down.h, '#161F30', { noise: 0 });
     },
     onBody(cv, f) {
-      // Jonin vest center zipper + dark collar undershirt
-      cv.rect(f.north.x + 5, f.north.y, 6, 3, '#1E293B');
-      cv.rect(f.north.x + 7, f.north.y + 3, 2, 16, '#1F3E35');
-      cv.rect(f.north.x + 8, f.north.y + 3, 1, 16, '#94A3B8');
-      // Iconic red Uzumaki spiral emblem on back of Jonin vest!
+      // Dark navy undershirt collar & V-opening
+      cv.fillShaded(f.north.x + 4, f.north.y, 8, 3, '#1D2638', { noise: 0 });
+      cv.rect(f.north.x + 5, f.north.y + 3, 6, 1, '#2B4C3E');
+      // Crisp center zipper seam down flak vest
+      cv.rect(f.north.x + 7, f.north.y + 3, 2, 15, '#264437');
+      cv.rect(f.north.x + 8, f.north.y + 3, 1, 15, '#94A3B8');
+      cv.rect(f.north.x + 7, f.north.y + 4, 2, 2, '#CBD5E1'); // zipper pull
+      // Subtle vest chest flap seams
+      cv.rect(f.north.x + 1, f.north.y + 11, 5, 1, '#2B4C3E');
+      cv.rect(f.north.x + 10, f.north.y + 11, 5, 1, '#2B4C3E');
+      // Crisp rounded red Uzumaki spiral emblem on back of Jonin vest
       const cx = f.south.x + 8;
       const cy = f.south.y + 9;
-      cv.rect(cx - 4, cy - 4, 8, 8, '#DC2626');
-      cv.rect(cx - 2, cy - 2, 4, 4, '#2F5D50');
+      cv.rect(cx - 3, cy - 4, 6, 8, '#DC2626');
+      cv.rect(cx - 4, cy - 3, 8, 6, '#DC2626');
+      cv.rect(cx - 2, cy - 2, 4, 4, '#3B6653');
       cv.rect(cx - 1, cy - 1, 2, 2, '#DC2626');
+      cv.px(cx + 1, cy - 2, '#DC2626');
+      cv.px(cx - 3, cy + 2, '#EF4444');
+    },
+    onArm(cv, f, isRight) {
+      // Exposed fingertip tips on black fingerless combat gloves
+      cv.rect(f.north.x + 1, f.north.y + f.north.h - 1, 6, 1, '#F3CEB4');
+      cv.rect(f.down.x + 1, f.down.y + 1, f.down.w - 2, 2, '#E6BA9C');
+      // Subtle red Konoha swirl shoulder patch on outer upper sleeve
+      const patchFace = isRight ? f.east : f.west;
+      cv.rect(patchFace.x + 2, patchFace.y + 3, 4, 4, '#DC2626');
+      cv.rect(patchFace.x + 3, patchFace.y + 4, 2, 2, '#3B6653');
+      cv.px(patchFace.x + 3, patchFace.y + 4, '#F8FAFC');
+    },
+    onLeg(cv, f, isRight) {
+      // Crisp white thigh strap around right leg (character's right = viewer's left)
+      if (isRight) {
+        for (const face of [f.north, f.south, f.east, f.west]) {
+          cv.rect(face.x, face.y + 7, face.w, 2, '#E2E8F0');
+        }
+      }
+      // Subtle ankle wrap trim above open-toed dark sandals
+      for (const face of [f.north, f.south, f.east, f.west]) {
+        cv.rect(face.x, face.y + f.north.h - 9, face.w, 3, '#111827');
+      }
     },
   });
 
-  // Raised 3D slanted Konoha forehead plate cleanly angling down over his left eye (viewer right)!
-  b.addBox('head', [-4, 27.1, -4.6], [8, 3, 1], { color: '#1E293B', rotation: [0, 0, 12], pivot: [0, 28.6, -4] }, (cv, f) => {
-    b.drawKonohaBand(cv, f.north, '#1E293B', '#E2E8F0', 0, 6);
+  // === 3D FITTED SLATE-NAVY FACE MASK + SUBTLE NOSE BRIDGE + NECK COWL ===
+  b.addBox('head', [-4.12, 23.90, -4.12], [8, 3, 8], { exactSize: [8.24, 2.78, 8.24], color: '#27344B', noise: 0, topLight: 0.1, botDark: -0.14 }, (cv, f) => {
+    // Crisp fabric upper rim hugging cheeks & nose bridge
+    cv.rect(f.north.x, f.north.y, f.north.w, 1, '#3C5073');
+    cv.rect(f.north.x + 5, f.north.y, 6, 1, '#4B638C');
+    // Subtle taut cloth fold creases across front chin/mouth area
+    cv.rect(f.north.x + 1, f.north.y + 2, f.north.w - 2, 1, '#1E293D');
+    cv.rect(f.north.x + 3, f.north.y + 4, f.north.w - 6, 1, '#192335');
+    for (const face of [f.east, f.west, f.south]) {
+      cv.rect(face.x, face.y, face.w, 1, '#32425E');
+    }
+  });
+  // Subtle sculpted nose-bridge ridge right at top center of mask
+  b.addBox('head', [-1.0, 26.35, -4.22], [2, 1, 1], { exactSize: [2.0, 0.50, 0.14], color: '#344665', noise: 0 }, (cv, f) => {
+    cv.rect(f.north.x, f.north.y, f.north.w, 1, '#4A618A');
+  });
+  // Seamless high-collar dark navy neck gaiter closing gap between mask and green flak vest
+  b.addBox('body', [-3.65, 22.8, -2.3], [7, 2, 5], { exactSize: [7.3, 1.35, 4.6], color: '#202B3F', noise: 0 });
+
+  // === CLEAN 3D DIAGONAL KONOHA HEADBAND (NO redundant cheek flap, NO jutting corners!) ===
+  // 1. Slanted front cloth band sweeping cleanly (-20°) from right temple DOWN over left eye socket
+  b.addBox('head', [-4.10, 27.78, -4.26], [8, 3, 1], { exactSize: [7.90, 2.55, 0.30], color: '#22304A', noise: 0, pivot: [0, 29.15, -4.11], rotation: [0, 0, -20] }, (cv, f) => {
+    cv.rect(f.north.x, f.north.y, f.north.w, 1, '#314466');
+    cv.rect(f.north.x, f.north.y + 2, f.north.w, 1, '#1B273C');
+    cv.rect(f.north.x, f.north.y + f.north.h - 1, f.north.w, 1, '#141D2E');
+    cv.rect(f.up.x, f.up.y, f.up.w, f.up.h, '#2B3B59');
+  });
+  // 2. Slim Left & Right side cloth straps curving gently around skull (flush 0.20 thick, zero earmuff bulge!)
+  b.addBox('head', [-4.16, 27.45, -4.06], [1, 2, 8], { exactSize: [0.20, 2.00, 8.12], color: '#1F2C44', noise: 0, pivot: [-4.06, 28.45, 0], rotation: [10, 0, 0] }, (cv, f) => {
+    cv.rect(f.west.x, f.west.y, f.west.w, 1, '#2E4060');
+    cv.rect(f.west.x, f.west.y + f.west.h - 1, f.west.w, 1, '#141D2E');
+  });
+  b.addBox('head', [3.96, 28.55, -4.06], [1, 2, 8], { exactSize: [0.20, 1.95, 8.12], color: '#1F2C44', noise: 0, pivot: [4.06, 29.55, 0], rotation: [-8, 0, 0] }, (cv, f) => {
+    cv.rect(f.east.x, f.east.y, f.east.w, 1, '#2E4060');
+    cv.rect(f.east.x, f.east.y + f.east.h - 1, f.east.w, 1, '#141D2E');
+  });
+  // Back cloth band tucked cleanly inside rear hairline
+  b.addBox('head', [-4.06, 28.00, 3.88], [8, 2, 1], { exactSize: [8.12, 2.00, 0.24], color: '#1C273D', noise: 0 });
+
+  // 3. High-detail brushed-steel Konoha metal plate (20×8 actual pixels, welded flush to slanted headband over LEFT eye!)
+  b.addBox('head', [-3.40, 27.68, -4.46], [10, 4, 1], { exactSize: [4.85, 2.35, 0.24], color: '#CBD5E1', noise: 0, pivot: [0, 29.15, -4.11], rotation: [0, 0, -20] }, (cv, f) => {
+    const x = f.north.x;
+    const y = f.north.y;
+    const w = f.north.w; // 20px
+    const h = f.north.h; // 8px
+    cv.fillShaded(x, y, w, h, '#DCE4EE', { noise: 0, topLight: 0.16, botDark: -0.18, edgeDark: -0.14 });
+    cv.rect(x + 1, y, w - 2, 1, '#F8FAFC');
+    cv.rect(x + 1, y + h - 1, w - 2, 1, '#64748B');
+    cv.rect(x, y, 1, h, '#94A3B8');
+    cv.rect(x + w - 1, y, 1, h, '#64748B');
+    for (let i = 0; i < h; i++) {
+      cv.px(x + 4 + i, y + i, '#F1F5F9');
+      cv.px(x + 5 + i, y + i, '#F8FAFC');
+    }
+    // 6 crisp shinobi rivets (3 left, 3 right)
+    for (const ry of [1, 3, 6]) {
+      cv.px(x + 2, y + ry, '#334155');
+      cv.px(x + w - 3, y + ry, '#334155');
+    }
+    // Engraved Konoha Leaf spiral + outward tail pointing viewer's RIGHT
+    const ink = '#1E293B';
+    const bev = '#475569';
+    cv.rect(x + 7, y + 1, 4, 1, ink);
+    cv.rect(x + 6, y + 2, 1, 4, ink);
+    cv.rect(x + 7, y + 6, 4, 1, ink);
+    cv.rect(x + 11, y + 2, 1, 4, ink);
+    cv.rect(x + 8, y + 3, 2, 1, ink);
+    cv.px(x + 9, y + 4, ink);
+    cv.px(x + 8, y + 4, bev);
+    cv.px(x + 12, y + 3, ink);
+    cv.px(x + 13, y + 2, ink);
+    cv.px(x + 12, y + 4, bev);
+    cv.px(x + 5, y + 3, '#F8FAFC');
+    cv.px(x + 7, y + 2, '#94A3B8');
   });
 
-  // Gravity-defying spiky silver hair sculpture swept asymmetrically!
-  b.addBox('head', [-4, 30.2, -4], [8, 2, 8], { inflate: 0.38, color: '#CBD5E1', noise: 0.08 });
-  b.addBox('head', [-3.5, 31.2, -3.5], [7, 3, 6], { color: '#E2E8F0', noise: 0.08, pivot: [0, 31.2, 0], rotation: [-8, 0, 20] });
-  b.addBox('head', [-1, 31.8, -4], [5, 3, 4], { color: '#F1F5F9', noise: 0.08, pivot: [1, 31.8, -2], rotation: [8, 0, 28] });
-  b.addBox('head', [1, 30.5, -3], [4, 4, 4], { color: '#CBD5E1', noise: 0.08, pivot: [2, 31, -1], rotation: [-4, 0, 42] });
-  b.addBox('head', [-4.5, 31, -2], [3, 4, 4], { color: '#CBD5E1', noise: 0.08, pivot: [-3, 31, 0], rotation: [6, 0, -16] });
-  b.addBox('head', [-3.5, 29, 2], [7, 4, 4], { color: '#94A3B8', noise: 0.08, pivot: [0, 30, 2], rotation: [24, 0, 14] });
-  b.addBox('head', [-2.5, 26, 3.5], [5, 3, 2], { color: '#CBD5E1', noise: 0.08, pivot: [0, 27.5, 3.5], rotation: [26, 0, 0] });
+  // === CLEAN 360° KAKASHI SILVER SPIKY HAIR (Zero floating mini-tips, zero earmuff slabs, zero visor bangs!) ===
+  // Unified crown cap hugging top of skull and slanted headband cleanly
+  b.addBox('head', [-4.16, 30.55, -4.05], [8, 2, 8], { exactSize: [8.32, 1.95, 8.20], color: '#B8C5D6', isHair: true, smoothHair: true, topLight: 0.14, botDark: -0.1 });
+  // 5 crisp asymmetric spikes sweeping up & toward his covered LEFT eye (-X, rz < 0)
+  b.addBox('head', [-0.6, 31.6, -2.8], [2, 5, 4], { exactSize: [2.2, 4.8, 3.8], color: '#DCE4EE', isHair: true, smoothHair: true, topLight: 0.18, botDark: -0.14, pivot: [0.5, 31.9, -0.9], rotation: [-16, 0, -20] });
+  b.addBox('head', [-2.5, 31.4, -2.5], [2, 4, 3], { exactSize: [2.1, 4.3, 3.5], color: '#CFD9E5', isHair: true, smoothHair: true, topLight: 0.16, botDark: -0.14, pivot: [-1.45, 31.7, -0.75], rotation: [-13, 0, -34] });
+  b.addBox('head', [-3.85, 30.9, -2.0], [2, 3, 3], { exactSize: [1.85, 3.1, 3.1], color: '#BFCBDA', isHair: true, smoothHair: true, topLight: 0.14, botDark: -0.14, pivot: [-2.9, 31.2, -0.45], rotation: [-10, 0, -45] });
+  b.addBox('head', [1.2, 31.5, -2.7], [2, 4, 3], { exactSize: [2.0, 3.8, 3.4], color: '#E0E7F0', isHair: true, smoothHair: true, topLight: 0.18, botDark: -0.12, pivot: [2.2, 31.8, -1.0], rotation: [-16, 0, -10] });
+  b.addBox('head', [2.6, 31.0, -2.3], [2, 3, 3], { exactSize: [1.7, 2.8, 2.9], color: '#C7D2DF', isHair: true, smoothHair: true, topLight: 0.14, botDark: -0.12, pivot: [3.4, 31.3, -0.85], rotation: [-14, 0, 8] });
+  // 3 clean full-width back hair cascades covering rear headband seamlessly from ear to ear
+  b.addBox('head', [-1.95, 26.2, 3.35], [4, 6, 1], { exactSize: [3.9, 5.6, 1.05], color: '#B4C1D1', isHair: true, smoothHair: true, pivot: [0, 31.7, 3.8], rotation: [9, 0, 0] });
+  b.addBox('head', [-4.22, 26.6, 3.22], [3, 5, 1], { exactSize: [2.9, 5.0, 1.00], color: '#A9B6C7', isHair: true, smoothHair: true, pivot: [-2.75, 31.5, 3.7], rotation: [8, 0, 8] });
+  b.addBox('head', [1.32, 26.6, 3.22], [3, 5, 1], { exactSize: [2.9, 5.0, 1.00], color: '#A9B6C7', isHair: true, smoothHair: true, pivot: [2.75, 31.5, 3.7], rotation: [8, 0, -8] });
+  // Slim clean sideburns tucked neatly right behind cheeks (above mask, zero boxy bulge!)
+  b.addBox('head', [3.92, 26.75, -3.75], [1, 2, 2], { exactSize: [0.28, 2.30, 1.5], color: '#C5D0DD', isHair: true, smoothHair: true });
+  b.addBox('head', [-4.20, 26.75, -3.55], [1, 2, 2], { exactSize: [0.28, 2.00, 1.5], color: '#BFCBDA', isHair: true, smoothHair: true });
 
-  // High padded Jonin flak vest collar
-  b.addBox('body', [-4.5, 22.8, 1.8], [9, 3, 1], { color: '#2F5D50', pivot: [0, 23, 2.2], rotation: [-8, 0, 0] });
-  b.addBox('body', [-4.5, 22.8, -2], [1, 3, 4], { color: '#2F5D50' });
-  b.addBox('body', [3.5, 22.8, -2], [1, 3, 4], { color: '#2F5D50' });
-  // Twin iconic Jonin scroll pouches on front chest!
-  b.addBox('body', [-3.8, 16.5, -3], [3, 4, 1], { color: '#275145' });
-  b.addBox('body', [0.8, 16.5, -3], [3, 4, 1], { color: '#275145' });
-  // Back hip pouch & right thigh kunai holster
-  b.addBox('body', [-2.5, 11, 2.1], [5, 3, 2], { color: '#1E293B' });
-  b.addBox('rightLeg', [-4.5, 6.5, -1.5], [1, 3, 3], { color: '#1E293B' });
-  // Silver metal hand-guard plates on gloves
-  b.addBox('rightArm', [-8.3, 13.5, -1.5], [1, 3, 3], { color: '#94A3B8' });
-  b.addBox('leftArm', [7.3, 13.5, -1.5], [1, 3, 3], { color: '#94A3B8' });
+  // High padded Jonin flak vest collar hugging neck smoothly
+  b.addBox('body', [-4.4, 22.8, 1.7], [9, 3, 1], { exactSize: [8.8, 2.8, 0.9], color: '#3B6653', noise: 0, pivot: [0, 23, 2.1], rotation: [-6, 0, 0] });
+  b.addBox('body', [-4.4, 22.8, -2.0], [1, 3, 4], { exactSize: [0.9, 2.6, 4.0], color: '#335948', noise: 0 });
+  b.addBox('body', [3.5, 22.8, -2.0], [1, 3, 4], { exactSize: [0.9, 2.6, 4.0], color: '#335948', noise: 0 });
+
+  // Twin crisp 3D Jonin scroll pouches on front chest with subtle flap shadow
+  const paintPouch = (cv, f) => {
+    cv.rect(f.north.x, f.north.y + 3, f.north.w, 1, '#1A3429');
+    cv.rect(f.north.x, f.north.y, f.north.w, 3, '#3F6E59');
+  };
+  b.addBox('body', [-3.7, 16.5, -2.75], [3, 4, 1], { exactSize: [2.8, 3.8, 0.85], color: '#305444', noise: 0 }, paintPouch);
+  b.addBox('body', [0.9, 16.5, -2.75], [3, 4, 1], { exactSize: [2.8, 3.8, 0.85], color: '#305444', noise: 0 }, paintPouch);
+
+  // Rear hip pouch & right-thigh kunai holster
+  b.addBox('body', [-2.5, 11.2, 2.0], [5, 3, 2], { exactSize: [4.8, 2.8, 1.5], color: '#182030', noise: 0 });
+  b.addBox('rightLeg', [-4.35, 6.2, -1.3], [1, 3, 3], { exactSize: [0.85, 3.0, 2.6], color: '#182030', noise: 0 });
+
+  // Crisp metallic Tekko hand-guard plates on backs of fingerless gloves
+  b.addBox('rightArm', [-8.25, 13.6, -1.4], [1, 3, 3], { exactSize: [0.45, 2.6, 2.8], color: '#B6C2D2', noise: 0 });
+  b.addBox('leftArm', [7.8, 13.6, -1.4], [1, 3, 3], { exactSize: [0.45, 2.6, 2.8], color: '#B6C2D2', noise: 0 });
 
   b.finish({ w: 2.5, h: 3.4, offY: 1.5 });
 }
 
 // =========================================================================
-// 5. GIÁM KHẢO KỲ THI / IBIKI MORINO (exam_proctor)
+// 5. GIÁM KHẢO KỲ THI / IBIKI MORINO (exam_proctor) — Canon Konoha Intel
 // =========================================================================
 {
   const b = createEntityBuilder('exam_proctor', 'geometry.naruto_exam_proctor');
   b.addBaseHumanoid({
-    skin: '#E4B896',
-    hair: '#1E293B',
-    iris: '#0F172A',
+    skin: '#E3B694',
+    hair: '#1A202C',
+    iris: '#1E293B',
     pupil: '#020617',
-    mouth: '#8A5648',
+    mouth: null, // custom stern frown below
     eyeY: 8,
-    eyeHeight: 2,
-    brow: '#0F172A',
+    eyeStyle: 'narrow_stern',
+    drawBrows: false,
     drawBangs: false,
-    torso: '#1E293B',
-    sleeve: '#0F172A',
-    hand: '#E4B896',
+    torso: '#1D232E', // smooth dark black/charcoal Intel trench coat
+    sleeve: '#171C26',
+    hand: '#E3B694',
     handH: 5,
-    cuff: '#334155',
-    pants: '#0F172A',
-    boots: '#020617',
+    cuff: '#2D4F43', // subtle dark green Intel cuff trim
+    pants: '#11151E',
+    boots: '#0B0E14',
     bootH: 7,
     closedBoots: true,
-    belt: '#451A03',
-    buckle: '#CBD5E1',
+    belt: '#3B261A', // subtle tailored dark leather belt
+    buckle: '#94A3B8',
     hideEars: true,
     onHead(cv, f) {
-      // Dark full proctor bandana wrap covering scalp cleanly
-      cv.fillShaded(f.up.x, f.up.y, f.up.w, f.up.h, '#0F172A', { noise: 0.05 });
-      cv.fillShaded(f.south.x, f.south.y, f.south.w, 12, '#0F172A', { noise: 0.05 });
-      cv.fillShaded(f.east.x, f.east.y, f.east.w, 8, '#0F172A', { noise: 0.05 });
-      cv.fillShaded(f.west.x, f.west.y, f.west.w, 8, '#0F172A', { noise: 0.05 });
-      cv.fillShaded(f.north.x, f.north.y, f.north.w, 6, '#0F172A', { noise: 0.04 });
-      b.drawKonohaBand(cv, f.north, '#1E293B', '#94A3B8', 2, 4);
-      // Iconic stern Ibiki Morino healed facial scars (subtle pale pink/brown lines!)
-      cv.px(f.north.x + 3, f.north.y + 11, '#B87A6A');
-      cv.px(f.north.x + 4, f.north.y + 12, '#B87A6A');
-      cv.px(f.north.x + 5, f.north.y + 13, '#A0685A');
-      cv.px(f.north.x + 11, f.north.y + 11, '#B87A6A');
-      cv.px(f.north.x + 10, f.north.y + 12, '#A0685A');
-      cv.rect(f.north.x + 6, f.north.y + 7, 4, 1, '#C69573'); // stern brow furrow
+      // Full dark Konoha Intelligence bandana cap wrapping scalp seamlessly
+      cv.fillShaded(f.up.x, f.up.y, f.up.w, f.up.h, '#141923', { noise: 0, topLight: 0.08, botDark: -0.1 });
+      cv.fillShaded(f.south.x, f.south.y, f.south.w, 12, '#141923', { noise: 0, topLight: 0.06, botDark: -0.14 });
+      cv.fillShaded(f.east.x, f.east.y, f.east.w, 7, '#141923', { noise: 0, topLight: 0.05, botDark: -0.12 });
+      cv.fillShaded(f.west.x, f.west.y, f.west.w, 7, '#141923', { noise: 0, topLight: 0.05, botDark: -0.12 });
+      cv.fillShaded(f.north.x, f.north.y, f.north.w, 6, '#141923', { noise: 0, topLight: 0.06, botDark: -0.1 });
+      // Crisp subtle seam band & metallic Konoha forehead plate
+      b.drawKonohaBand(cv, f.north, '#1A2130', '#A3B1C2', 2, 4);
+
+      const fx = f.north.x;
+      const fy = f.north.y;
+      // Heavy furrowed stern brows sloping sharply downward toward center bridge
+      cv.rect(fx + 2, fy + 6, 3, 1, '#111827');
+      cv.rect(fx + 4, fy + 7, 2, 1, '#111827');
+      cv.rect(fx + 11, fy + 6, 3, 1, '#111827');
+      cv.rect(fx + 10, fy + 7, 2, 1, '#111827');
+      cv.px(fx + 7, fy + 7, '#B58262'); // stern brow furrow crease
+      cv.px(fx + 8, fy + 7, '#B58262');
+
+      // Iconic stern grim downturned frown mouth (NOT smiling!)
+      cv.rect(fx + 6, fy + 13, 4, 1, '#7A4A3E');
+      cv.px(fx + 5, fy + 14, '#7A4A3E');
+      cv.px(fx + 10, fy + 14, '#7A4A3E');
+      cv.rect(fx + 6, fy + 14, 4, 1, '#C59373'); // lower lip shadow
+
+      // Unmistakable pale-pink/brown healed slash & stitch scars across face & temples
+      // Clean diagonal scar across his RIGHT cheek (viewer left)
+      cv.px(fx + 2, fy + 10, '#C88E7B');
+      cv.px(fx + 3, fy + 11, '#A46A5A');
+      cv.px(fx + 4, fy + 11, '#C88E7B');
+      cv.px(fx + 4, fy + 12, '#A46A5A');
+      cv.px(fx + 5, fy + 12, '#C88E7B');
+      // Subtle vertical scar across bridge/LEFT eye & cheek (viewer right)
+      cv.px(fx + 11, fy + 7, '#A46A5A');
+      cv.px(fx + 11, fy + 11, '#A46A5A');
+      cv.px(fx + 11, fy + 12, '#C88E7B');
+      cv.px(fx + 12, fy + 12, '#C88E7B');
+      cv.px(fx + 13, fy + 11, '#A46A5A');
+      // Side temple/jaw healed puncture scars
+      cv.px(f.east.x + 9, f.east.y + 10, '#A46A5A');
+      cv.px(f.east.x + 11, f.east.y + 11, '#C88E7B');
+      cv.px(f.west.x + 5, f.west.y + 10, '#A46A5A');
+      cv.px(f.west.x + 3, f.west.y + 11, '#C88E7B');
     },
     onBody(cv, f) {
-      // Crossed leather harness straps over trench coat (crisp warm leather contrast)
-      for (let i = 0; i < 16; i++) {
-        cv.rect(f.north.x + Math.min(13, i), f.north.y + i, 3, 1, '#78350F');
-        cv.px(f.north.x + Math.min(13, i), f.north.y + i, '#92400E');
+      // Tailored Konoha Intel double-breasted trench coat front (NO diagonal orange glitch!)
+      cv.fillShaded(f.north.x + 5, f.north.y, 6, 4, '#2A3344', { noise: 0, topLight: 0.08, botDark: -0.1 }); // dark inner collar
+      // Dark lapel V-fold lines
+      cv.px(f.north.x + 4, f.north.y + 1, '#11151E');
+      cv.px(f.north.x + 5, f.north.y + 2, '#11151E');
+      cv.px(f.north.x + 6, f.north.y + 3, '#11151E');
+      cv.px(f.north.x + 11, f.north.y + 1, '#11151E');
+      cv.px(f.north.x + 10, f.north.y + 2, '#11151E');
+      cv.px(f.north.x + 9, f.north.y + 3, '#11151E');
+      // Clean vertical center coat closure seam
+      cv.rect(f.north.x + 7, f.north.y + 4, 2, 14, '#11151E');
+      // Double-breasted subtle pewter buttons
+      for (const by of [6, 10, 14]) {
+        cv.px(f.north.x + 5, f.north.y + by, '#64748B');
+        cv.px(f.north.x + 10, f.north.y + by, '#64748B');
       }
-      cv.rect(f.north.x + 6, f.north.y + 8, 4, 3, '#CBD5E1'); // chest buckle
+      // Subtle center back seam & shoulder yoke on trench coat
+      cv.rect(f.south.x, f.south.y + 5, f.south.w, 1, '#11151E');
+      cv.rect(f.south.x + 7, f.south.y + 6, 2, 12, '#11151E');
     },
   });
 
-  // Trailing proctor bandana knot tails behind head
-  b.addBox('head', [-1.5, 25, 4], [1, 5, 1], { color: '#0F172A', pivot: [-1, 29, 4], rotation: [22, 0, -14] });
-  b.addBox('head', [0.5, 24.5, 4], [1, 6, 1], { color: '#1E293B', pivot: [1, 29, 4], rotation: [26, 0, 12] });
-  // Tall stiff upturned trench-coat collar
-  b.addBox('body', [-4.5, 22.8, 1.8], [9, 4, 1], { color: '#111827', pivot: [0, 23, 2.3], rotation: [-10, 0, 0] });
-  b.addBox('body', [-4.5, 22.8, -2], [1, 4, 5], { color: '#111827', pivot: [-4, 23, 0.5], rotation: [0, 0, -10] });
-  b.addBox('body', [3.5, 22.8, -2], [1, 4, 5], { color: '#111827', pivot: [4, 23, 0.5], rotation: [0, 0, 10] });
-  // Padded dark trench-coat shoulder epaulets
-  b.addBox('rightArm', [-8.4, 21, -2.5], [5, 2, 5], { color: '#1E293B' });
-  b.addBox('leftArm', [3.4, 21, -2.5], [5, 2, 5], { color: '#1E293B' });
-  // Long flared trench-coat lower panels (front split + back tail + sides)
-  b.addBox('body', [-4.5, 3, -2.6], [3, 11, 1], { color: '#111827', pivot: [-3, 14, -2], rotation: [-6, 0, 3] });
-  b.addBox('body', [1.5, 3, -2.6], [3, 11, 1], { color: '#111827', pivot: [3, 14, -2], rotation: [-6, 0, -3] });
-  b.addBox('body', [-4.5, 2.5, 2.2], [9, 12, 1], { color: '#0F172A', pivot: [0, 14, 2.2], rotation: [8, 0, 0] });
-  b.addBox('body', [-4.8, 3, -2], [1, 11, 5], { color: '#1E293B', pivot: [-4.5, 14, 0.5], rotation: [0, 0, 5] });
-  b.addBox('body', [3.8, 3, -2], [1, 11, 5], { color: '#1E293B', pivot: [4.5, 14, 0.5], rotation: [0, 0, -5] });
+  // Trailing flat dark bandana knot tails behind head
+  b.addBox('head', [-1.4, 25.4, 3.85], [1, 5, 1], { exactSize: [1.1, 4.6, 0.55], color: '#141923', noise: 0, pivot: [-0.9, 29.2, 3.9], rotation: [20, 0, -13] });
+  b.addBox('head', [0.4, 24.9, 3.85], [1, 5, 1], { exactSize: [1.1, 5.2, 0.55], color: '#1E2534', noise: 0, pivot: [0.9, 29.2, 3.9], rotation: [24, 0, 11] });
+
+  // Tall stiff upturned dark trench-coat collar hugging neck cleanly
+  b.addBox('body', [-4.4, 22.8, 1.7], [9, 4, 1], { exactSize: [8.8, 3.6, 0.9], color: '#171C26', noise: 0, pivot: [0, 23, 2.1], rotation: [-8, 0, 0] });
+  b.addBox('body', [-4.4, 22.8, -2.0], [1, 4, 5], { exactSize: [0.9, 3.5, 4.6], color: '#171C26', noise: 0, pivot: [-4, 23, 0.3], rotation: [0, 0, -7] });
+  b.addBox('body', [3.5, 22.8, -2.0], [1, 4, 5], { exactSize: [0.9, 3.5, 4.6], color: '#171C26', noise: 0, pivot: [4, 23, 0.3], rotation: [0, 0, 7] });
+
+  // Smooth tailored trench-coat shoulder epaulets with tiny metallic button
+  const paintEpaulet = (cv, f) => {
+    cv.px(f.up.x + 2, f.up.y + 4, '#94A3B8');
+    cv.px(f.up.x + f.up.w - 3, f.up.y + 4, '#94A3B8');
+  };
+  b.addBox('rightArm', [-8.3, 21.6, -2.3], [5, 1, 5], { exactSize: [4.6, 0.9, 4.6], color: '#1D232E', noise: 0 }, paintEpaulet);
+  b.addBox('leftArm', [3.7, 21.6, -2.3], [5, 1, 5], { exactSize: [4.6, 0.9, 4.6], color: '#1D232E', noise: 0 }, paintEpaulet);
+
+  // Smooth flared lower trench-coat panels with crisp back vent slit
+  b.addBox('body', [-4.3, 3.6, -2.4], [3, 10, 1], { exactSize: [3.2, 10.2, 0.85], color: '#171C26', noise: 0, pivot: [-2.8, 13.5, -2.0], rotation: [-5, 0, 2] });
+  b.addBox('body', [1.1, 3.6, -2.4], [3, 10, 1], { exactSize: [3.2, 10.2, 0.85], color: '#171C26', noise: 0, pivot: [2.8, 13.5, -2.0], rotation: [-5, 0, -2] });
+  b.addBox('body', [-4.3, 3.2, 1.9], [9, 11, 1], { exactSize: [8.6, 10.6, 0.85], color: '#141923', noise: 0, pivot: [0, 13.5, 2.0], rotation: [6, 0, 0] }, (cv, f) => {
+    cv.rect(f.south.x + 7, f.south.y + 10, 2, 12, '#0B0E14'); // crisp back vent slit!
+  });
+  b.addBox('body', [-4.5, 3.6, -2.0], [1, 10, 4], { exactSize: [0.85, 10.2, 4.2], color: '#1A202C', noise: 0, pivot: [-4.1, 13.5, 0.1], rotation: [0, 0, 4] });
+  b.addBox('body', [3.65, 3.6, -2.0], [1, 10, 4], { exactSize: [0.85, 10.2, 4.2], color: '#1A202C', noise: 0, pivot: [4.1, 13.5, 0.1], rotation: [0, 0, -4] });
 
   b.finish({ w: 2.5, h: 3.3, offY: 1.45 });
 }
 
 // =========================================================================
-// 6. Y NHẪN SAKURA (npc_medic)
+// 6. Y NHẪN SAKURA HARUNO (npc_medic) — Canon Shippuden Sleeveless + Pink Skirt
 // =========================================================================
 {
   const b = createEntityBuilder('npc_medic', 'geometry.naruto_npc_medic');
   b.addBaseHumanoid({
-    skin: '#F9D6BE',
-    hair: '#F472B6',
-    iris: '#10B981',
+    skin: '#F9D8C2',
+    hair: '#F497BC', // authentic cherry-blossom bubblegum pink
+    iris: '#10B981', // vivid emerald-green eyes
     pupil: '#064E3B',
-    mouth: '#E15A78',
+    mouth: '#DE5D7E',
     blush: true,
     eyeY: 8,
     eyeHeight: 3,
-    brow: '#BE185D',
-    torso: '#BE123C', // Shippuden crimson top
-    sleeve: '#BE123C',
-    hand: '#1E293B', // black fingerless gloves
-    handH: 7,
-    cuff: '#F8FAFC',
-    pants: '#1E293B',
-    boots: '#0F172A',
-    bootH: 10, // tall shinobi calf boots!
-    belt: '#FCE7F3',
-    buckle: '#BE123C',
+    brow: '#C84B82',
+    drawBangs: false, // custom Shippuden swept bangs exposing proud forehead & Byakugo seal
+    torso: '#C91E3C', // canon Shippuden bright crimson-red sleeveless tunic
+    sleeve: '#F9D8C2', // bare arms
+    hand: '#181C26', // black fingerless shinobi gloves
+    handH: 5,
+    cuff: null,
+    pants: '#181C26', // tight black bike shorts under pale pink split apron
+    boots: '#12161F', // sleek knee-high black open-toed shinobi boots
+    bootH: 11,
+    belt: '#F1F5F9', // canon wide white/off-white utility waist belt
+    buckle: null, // clean wrapped sash (no chunky square buckle!)
     sideHairDrop: 12,
+    backHairDrop: 14,
+    hideEars: true,
     onHead(cv, f) {
-      // Red headband pushed up near crown with shiny Konoha plate + Byakugo diamond seal!
-      b.drawKonohaBand(cv, f.north, '#DC2626', '#E2E8F0', 0, 3);
-      cv.fillShaded(f.east.x, f.east.y, f.east.w, 3, '#DC2626', { noise: 0.04 });
-      cv.fillShaded(f.west.x, f.west.y, f.west.w, 3, '#DC2626', { noise: 0.04 });
-      cv.fillShaded(f.south.x, f.south.y, f.south.w, 3, '#DC2626', { noise: 0.04 });
-      // Subtle pink framing fringe below headband
-      cv.rect(f.north.x, f.north.y + 3, 5, 2, '#F472B6');
-      cv.rect(f.north.x + 11, f.north.y + 3, 5, 2, '#F472B6');
-      cv.px(f.north.x + 7, f.north.y + 4, '#7C3AED'); // Byakugo seal dot
-      cv.px(f.north.x + 8, f.north.y + 4, '#7C3AED');
+      // Soft cherry-blossom pink hairline under the raised 3D crimson headband
+      cv.paintHair(f.north.x, f.north.y, f.north.w, 4, '#F497BC', { smooth: true, topLight: 0.1, botDark: -0.06 });
+      // Soft parted diagonal bangs sweeping cleanly outward past temples, exposing proud forehead
+      cv.paintHair(f.north.x, f.north.y + 4, 4, 2, '#F497BC', { smooth: true });
+      cv.paintHair(f.north.x + 12, f.north.y + 4, 4, 2, '#F497BC', { smooth: true });
+      cv.rect(f.north.x, f.north.y + 6, 2, 3, '#F497BC');
+      cv.rect(f.north.x + 14, f.north.y + 6, 2, 3, '#F497BC');
+      cv.px(f.north.x + 4, f.north.y + 4, '#F9B6D0');
+      cv.px(f.north.x + 11, f.north.y + 4, '#F9B6D0');
+      // Subtle crisp violet Byakugo diamond mark centered below headband
+      cv.px(f.north.x + 7, f.north.y + 5, '#7C3AED');
+      cv.px(f.north.x + 8, f.north.y + 5, '#A78BFA');
+      cv.px(f.north.x + 7, f.north.y + 6, '#6D28D9');
+      cv.px(f.north.x + 8, f.north.y + 6, '#7C3AED');
     },
     onBody(cv, f) {
-      // White zipper front & circular white Haruno clan crest on back!
-      cv.rect(f.north.x + 5, f.north.y, 6, 2, '#F8FAFC');
-      cv.rect(f.north.x + 7, f.north.y + 2, 2, 16, '#F8FAFC');
+      // Crisp white inner collar edge & center front zipper with subtle dark-crimson seam lines
+      cv.rect(f.north.x + 5, f.north.y, 6, 1, '#F8FAFC');
+      cv.rect(f.north.x + 6, f.north.y + 1, 1, 17, '#9F1631');
+      cv.rect(f.north.x + 9, f.north.y + 1, 1, 17, '#9F1631');
+      cv.rect(f.north.x + 7, f.north.y + 1, 2, 17, '#F8FAFC');
+      cv.rect(f.north.x + 7, f.north.y + 2, 2, 1, '#CBD5E1');
+      // Subtle sleeveless armhole contour STRICTLY INSIDE east/west 8px width (fixes huge chest stain!)
+      cv.rect(f.east.x + 1, f.east.y, 6, 10, '#A81834');
+      cv.rect(f.west.x + 1, f.west.y, 6, 10, '#A81834');
+      // Clean wide white utility belt fold line across waist
+      for (const face of [f.north, f.south, f.east, f.west]) {
+        cv.rect(face.x, face.y + 20, face.w, 1, '#CBD5E1');
+      }
+      // Clean rounded circular WHITE Haruno clan crest on upper back of tunic!
       const cx = f.south.x + 8;
       const cy = f.south.y + 9;
-      cv.rect(cx - 4, cy - 4, 8, 8, '#F8FAFC');
-      cv.rect(cx - 2, cy - 2, 4, 4, '#BE123C');
+      cv.rect(cx - 3, cy - 4, 6, 8, '#F8FAFC');
+      cv.rect(cx - 4, cy - 3, 8, 6, '#F8FAFC');
+      cv.rect(cx - 2, cy - 2, 4, 4, '#C91E3C');
+      cv.px(cx - 1, cy - 3, '#F8FAFC');
+    },
+    onArm(cv, f) {
+      // Exposed bare-skin fingertips peeking out of black fingerless gloves
+      cv.rect(f.north.x + 1, f.north.y + f.north.h - 1, 6, 1, '#F9D8C2');
+      cv.rect(f.down.x + 1, f.down.y + 1, f.down.w - 2, 2, '#EAC0A7');
+    },
+    onLeg(cv, f, isRight) {
+      // Bare thigh skin band between black bike shorts (top) and sleek knee-high black shinobi boots (bottom)
+      for (const face of [f.north, f.south, f.east, f.west]) {
+        cv.fillShaded(face.x, face.y + 5, face.w, 8, '#F9D8C2', { noise: 0, topLight: 0.04, botDark: -0.06 });
+        // Sleek dark-charcoal boot cuff rim (canon Shippuden knee-high boots, no bright pink ring!)
+        cv.rect(face.x, face.y + 13, face.w, 1, '#2B3242');
+        if (isRight) {
+          // Subtle black kunoichi thigh strap on right leg
+          cv.rect(face.x, face.y + 8, face.w, 2, '#1E2430');
+        }
+      }
     },
   });
 
-  // Sculpted pink bob hair crown + sweeping cheek locks + layered back flick!
-  b.addBox('head', [-4, 31, -4], [8, 1, 8], { inflate: 0.35, color: '#F472B6', noise: 0.07 });
-  b.addBox('head', [-4.9, 22.5, -4], [1, 8, 3], { color: '#F9A8D4', pivot: [-4.4, 30, -2.5], rotation: [0, 0, 8] });
-  b.addBox('head', [3.9, 22.5, -4], [1, 8, 3], { color: '#F9A8D4', pivot: [4.4, 30, -2.5], rotation: [0, 0, -8] });
-  b.addBox('head', [-4.5, 22, 2.5], [9, 7, 2], { color: '#EC4899', pivot: [0, 29, 3], rotation: [12, 0, 0] });
-  // Trailing red headband knot ribbons at back
-  b.addBox('head', [-1.5, 25, 4.2], [1, 5, 1], { color: '#DC2626', pivot: [-1, 30, 4.2], rotation: [26, 0, -16] });
-  b.addBox('head', [0.5, 24.5, 4.2], [1, 6, 1], { color: '#B91C1C', pivot: [1, 30, 4.2], rotation: [30, 0, 14] });
-  // Raised crimson collar
-  b.addBox('body', [-3.5, 23, -2.5], [7, 2, 5], { color: '#9F1239' });
-  // Iconic split kunoichi skirt flaps (front + back) & white medical waist pouch!
-  b.addBox('body', [-4, 8.5, -2.5], [8, 5, 1], { color: '#BE123C', pivot: [0, 13.5, -2], rotation: [-10, 0, 0] }, (cv, f) => {
-    cv.rect(f.north.x, f.north.y + 8, f.north.w, 2, '#F8FAFC');
-    cv.rect(f.north.x + 7, f.north.y, 2, 10, '#1E293B'); // front center split!
+  // === CANON SHIPPUDEN SAKURA SHORT BOUNCY PINK BOB + 3D RED HEADBAND ===
+  // Rounded cherry-blossom crown mass emerging above headband
+  b.addBox('head', [-3.75, 31.1, -3.75], [8, 1, 8], { exactSize: [7.5, 1.2, 7.5], color: '#F7A6C7', isHair: true, smoothHair: true, topLight: 0.12, botDark: -0.06 });
+  // Sleek 3D crimson-red Konoha headband pushed up above bangs + protruding silver metal plate
+  b.addBox('head', [-4.12, 29.75, -4.12], [8, 1, 8], { exactSize: [8.24, 1.35, 8.24], color: '#D62839', noise: 0, topLight: 0.1, botDark: -0.1 });
+  b.addBox('head', [-2.05, 29.68, -4.28], [4, 2, 1], { exactSize: [4.1, 1.48, 0.24], color: '#E2E8F0', noise: 0 }, (cv, f) => {
+    cv.fillShaded(f.north.x, f.north.y, f.north.w, f.north.h, '#E2E8F0', { noise: 0, topLight: 0.16, botDark: -0.14, edgeDark: -0.12 });
+    cv.rect(f.north.x + 1, f.north.y, Math.max(2, f.north.w - 2), 1, '#F8FAFC');
+    const cx = Math.floor(f.north.x + f.north.w / 2);
+    const cy = Math.floor(f.north.y + f.north.h / 2);
+    cv.px(cx, cy - 1, '#334155');
+    cv.px(cx - 1, cy, '#334155');
+    cv.px(cx + 1, cy, '#334155');
   });
-  b.addBox('body', [-4, 8.5, 1.7], [8, 5, 1], { color: '#BE123C', pivot: [0, 13.5, 2], rotation: [10, 0, 0] }, (cv, f) => {
-    cv.rect(f.south.x, f.south.y + 8, f.south.w, 2, '#F8FAFC');
+  // Soft outward-flicking chin-length cheek locks (NOT stiff vertical sticks!)
+  b.addBox('head', [-4.22, 24.3, -3.7], [1, 6, 2], { exactSize: [0.65, 6.0, 2.3], color: '#F497BC', isHair: true, smoothHair: true, pivot: [-3.9, 30.0, -2.6], rotation: [0, 0, 5] });
+  b.addBox('head', [3.57, 24.3, -3.7], [1, 6, 2], { exactSize: [0.65, 6.0, 2.3], color: '#F497BC', isHair: true, smoothHair: true, pivot: [3.9, 30.0, -2.6], rotation: [0, 0, -5] });
+  // Layered short bouncy back bob with gentle outward-flipped lower tips (Haruno crest stays 100% open!)
+  b.addBox('head', [-4.1, 25.0, 3.25], [8, 5, 1], { exactSize: [8.2, 5.2, 0.9], color: '#EF81AD', isHair: true, smoothHair: true });
+  b.addBox('head', [-3.85, 23.7, 3.38], [8, 2, 1], { exactSize: [7.7, 1.8, 0.7], color: '#E46B9D', isHair: true, smoothHair: true, pivot: [0, 25.4, 3.68], rotation: [6, 0, 0] });
+
+  // Tied crimson-red headband knot & graceful trailing ribbons anchored outside back bob
+  b.addBox('head', [-0.65, 29.7, 4.05], [1, 1, 1], { exactSize: [1.3, 1.15, 0.55], color: '#B91C2C', noise: 0 });
+  b.addBox('head', [-1.25, 26.2, 4.2], [1, 4, 1], { exactSize: [0.9, 4.2, 0.35], color: '#D62839', noise: 0, pivot: [-0.8, 30.1, 4.25], rotation: [14, 0, -14] });
+  b.addBox('head', [0.35, 25.8, 4.2], [1, 5, 1], { exactSize: [0.9, 4.8, 0.35], color: '#B01E2E', noise: 0, pivot: [0.8, 30.1, 4.25], rotation: [16, 0, 12] });
+
+  // Sleek low crimson high-collar rim (white zipper notch visible at center front!)
+  b.addBox('body', [-3.7, 23.0, -2.25], [7, 1, 5], { exactSize: [7.4, 1.35, 4.5], color: '#B91C36', noise: 0 }, (cv, f) => {
+    cv.rect(f.north.x + 6, f.north.y, 2, f.north.h, '#F8FAFC');
   });
-  // Medical kit hip pouch with green cross!
-  b.addBox('body', [3.6, 10.5, -1.5], [2, 3, 3], { color: '#F8FAFC' }, (cv, f) => {
+
+  // Canon Shippuden soft pale-rose SPLIT TWO-PANEL front apron-skirt revealing black biker shorts!
+  const paintApron = (cv, f, faceKey) => {
+    const face = f[faceKey];
+    cv.rect(face.x, face.y + face.h - 2, face.w, 2, '#DC79A0');
+  };
+  b.addBox('body', [-4.15, 8.3, -2.35], [3, 5, 1], { exactSize: [3.4, 5.0, 0.75], color: '#F092B6', noise: 0, pivot: [-2.4, 13.3, -2.0], rotation: [-10, 0, 2] }, (cv, f) => paintApron(cv, f, 'north'));
+  b.addBox('body', [0.75, 8.3, -2.35], [3, 5, 1], { exactSize: [3.4, 5.0, 0.75], color: '#F092B6', noise: 0, pivot: [2.4, 13.3, -2.0], rotation: [-10, 0, -2] }, (cv, f) => paintApron(cv, f, 'north'));
+  b.addBox('body', [-4.15, 8.3, 1.6], [8, 5, 1], { exactSize: [8.3, 4.9, 0.75], color: '#F092B6', noise: 0, pivot: [0, 13.2, 2.0], rotation: [10, 0, 0] }, (cv, f) => paintApron(cv, f, 'south'));
+
+  // White medical hip pouch with crisp vivid emerald-green medical cross!
+  b.addBox('body', [3.7, 10.6, -1.5], [2, 3, 3], { exactSize: [1.6, 2.8, 2.8], color: '#F8FAFC', noise: 0 }, (cv, f) => {
     cv.rect(f.west.x + 2, f.west.y + 1, 2, 4, '#10B981');
     cv.rect(f.west.x + 1, f.west.y + 2, 4, 2, '#10B981');
+    cv.rect(f.north.x + 1, f.north.y + 1, 2, 1, '#CBD5E1');
   });
-  // Elbow pads on arms
-  b.addBox('rightArm', [-8.4, 16.5, -1.5], [1, 3, 3], { color: '#334155' });
-  b.addBox('leftArm', [7.4, 16.5, -1.5], [1, 3, 3], { color: '#334155' });
+
+  // CANON Shippuden PINK elbow guards with darker-rose trim straps!
+  const paintElbow = (cv, f) => {
+    for (const face of [f.north, f.south, f.east, f.west]) {
+      cv.rect(face.x, face.y, face.w, 1, '#C94A7F');
+      cv.rect(face.x, face.y + face.h - 1, face.w, 1, '#C94A7F');
+    }
+  };
+  b.addBox('rightArm', [-8.28, 16.4, -1.5], [1, 2, 3], { exactSize: [0.6, 2.4, 2.8], color: '#EC6CA0', noise: 0 }, paintElbow);
+  b.addBox('leftArm', [7.68, 16.4, -1.5], [1, 2, 3], { exactSize: [0.6, 2.4, 2.8], color: '#EC6CA0', noise: 0 }, paintElbow);
 
   b.finish({ w: 2.5, h: 3.3, offY: 1.45 });
 }

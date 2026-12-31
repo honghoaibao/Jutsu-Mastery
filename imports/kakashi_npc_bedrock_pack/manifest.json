@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Kakashi Hatake NPC (Resource Pack)",
+    "description": "3D NPC Kakashi Hatake model, animations, and texture for Minecraft Bedrock Edition.",
+    "uuid": "912218e9-018b-4904-92dd-94b57ca9998e",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      20,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "e9394b93-8593-483d-b6fd-78ed60e0fa1b",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

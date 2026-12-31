@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "custom:kakashi_npc",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/kakashi_npc"
+      },
+      "geometry": {
+        "default": "geometry.kakashi_npc"
+      },
+      "animations": {
+        "idle": "animation.kakashi_npc.idle",
+        "walk": "animation.kakashi_npc.walk",
+        "read_book": "animation.kakashi_npc.read_book"
+      },
+      "scripts": {
+        "animate": [
+          "idle"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.kakashi_npc"
+      ]
+    }
+  }
+}

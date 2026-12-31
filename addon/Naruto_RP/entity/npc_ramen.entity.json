@@ -9,9 +9,11 @@
       "spawn_egg": { "base_color": "#F8FAFC", "overlay_color": "#DC2626" },
       "animations": {
         "look_at_target": "animation.common.look_at_target",
-        "naruto_idle": "animation.naruto_player.idle"
+        "idle_warm": "animation.naruto_npc_ramen.idle_warm",
+        "idle_serve_bow": "animation.naruto_npc_ramen.idle_serve_bow",
+        "idle_ctrl": "controller.animation.naruto_npc_ramen.idle"
       },
-      "scripts": { "animate": ["look_at_target", "naruto_idle"] },
+      "scripts": { "animate": ["idle_ctrl", "look_at_target"] },
       "render_controllers": ["controller.render.default"]
     }
   }

@@ -1,0 +1,97 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kakashi_npc.idle": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.anim_time * 90) * 1.5"
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(q.anim_time * 70) * 2",
+            0,
+            0
+          ]
+        },
+        "right_arm": {
+          "rotation": [
+            -12,
+            0,
+            4
+          ]
+        },
+        "left_arm": {
+          "rotation": [
+            6,
+            0,
+            -4
+          ]
+        }
+      }
+    },
+    "animation.kakashi_npc.walk": {
+      "loop": true,
+      "bones": {
+        "right_leg": {
+          "rotation": [
+            "math.sin(q.anim_time * 360) * 35",
+            0,
+            0
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "-math.sin(q.anim_time * 360) * 35",
+            0,
+            0
+          ]
+        },
+        "right_arm": {
+          "rotation": [
+            "-math.sin(q.anim_time * 360) * 30",
+            0,
+            0
+          ]
+        },
+        "left_arm": {
+          "rotation": [
+            "math.sin(q.anim_time * 360) * 30",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.kakashi_npc.read_book": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            16,
+            0,
+            0
+          ]
+        },
+        "right_arm": {
+          "rotation": [
+            -68,
+            -18,
+            14
+          ]
+        },
+        "left_arm": {
+          "rotation": [
+            -45,
+            22,
+            -16
+          ]
+        }
+      }
+    }
+  }
+}

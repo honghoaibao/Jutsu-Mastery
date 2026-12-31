@@ -106,6 +106,18 @@ const ACTION_LABELS_VI: Record<string, string> = {
   mask_focus: 'Tập trung mặt nạ',
   vest_breath: 'Nhịp thở áo giáp',
   stride_legs: 'Sải bước chân',
+  idle_command: 'Hokage đứng uy nghiêm',
+  idle_nod_check: 'Gật đầu duyệt lệnh',
+  idle_ready: 'Sẵn sàng chào khách',
+  idle_wave: 'Vẫy tay mời gọi',
+  idle_warm: 'Chờ khách ấm áp',
+  idle_serve_bow: 'Cúi chào phục vụ',
+  idle_relaxed: 'Đứng thả lỏng',
+  idle_headband_check: 'Chỉnh băng trán',
+  idle_stern: 'Khoanh tay nghiêm nghị',
+  idle_scan: 'Quan sát thí sinh',
+  idle_poised: 'Đứng thanh thoát',
+  idle_heal_focus: 'Tụ chưởng y nhẫn',
 };
 
 export function formatAnimationLabelVi(animId: string): string {

@@ -26,9 +26,9 @@
 | **Mô hình 3D (`.geo.json`)** | `31` | Giáp, vũ khí, đạo cụ & 8 rig nhân vật/quái điêu khắc riêng |
 | **Thực thể & NPC** | `8` | 6 NPC Làng Lá, White Zetsu & Edo Ninja (texture HD `256×256`) |
 | **Texture PNG** | `111` | Chuẩn pixel-art kèm skin HD `256×256` (hệ UV `128×128`) |
-| **Animation** | `187` | Idle, chạy Naruto, combo 14 vũ khí, nhảy/rơi/tiếp đất mới |
-| **Mã nguồn gói** | `33 JS` · `252 JSON` | `161` đường dẫn import hợp lệ · `0` lỗi cú pháp JSON |
-| **Dung lượng `.mcaddon`** | `971 KB` | Đóng gói sạch `Naruto_BP` + `Naruto_RP` ngay tại gốc archive |
+| **Animation & Controller** | `199` · `16` | Idle, chạy Naruto, combo 14 vũ khí, nhảy/rơi/tiếp đất & 12 idle riêng cho 6 NPC |
+| **Mã nguồn gói** | `33 JS` · `254 JSON` | `161` đường dẫn import hợp lệ · `0` lỗi cú pháp JSON |
+| **Dung lượng `.mcaddon`** | `881 KB` | Đóng gói sạch `Naruto_BP` + `Naruto_RP` ngay tại gốc archive |
 
 ---
 
@@ -61,7 +61,7 @@
 | **White Zetsu** | `naruto:white_zetsu` | Spawn ban đêm Overworld (1–3 con), **phân bào 1 lần** khi `≤40% HP`, rơi Ryo & `dna_sample` (25%), làm vật chứa **Edo Tensei** khi `<30% HP` |
 | **Edo Ninja** | `naruto:edo_ninja` | Triệu hồi từ Edo Tensei, tự hồi `10% HP / 3s`, ngủ đông `15s` khi về `0 HP` |
 
-> Tất cả 8 thực thể đều có **mô hình Bedrock `.geo.json` điêu khắc riêng** (12–23 khối/mẫu, 7 xương đồng bộ animation) và **skin HD `256×256` PNG**. Toàn bộ 6 NPC đồng minh được bảo vệ bất tử trước đòn đánh.
+> Tất cả 8 thực thể đều có **mô hình Bedrock `.geo.json` điêu khắc riêng** (`13–34` khối/mẫu, 7 xương đồng bộ animation) và **skin HD `256×256` PNG**. Riêng **6 NPC đồng minh Làng Lá** được bảo vệ bất tử trước đòn đánh và sở hữu **2 hoạt ảnh nhàn rỗi riêng mỗi nhân vật** (12 clip + 6 animation controller chuyển tiếp mượt mà), gồm cả băng trán chéo & khuôn mặt chuẩn manga của Kakashi.
 
 ---
 
@@ -71,10 +71,10 @@ Các gói phát hành sẵn nằm trong thư mục `public/downloads/`:
 
 | Tệp | Dung lượng | Mục đích |
 | :--- | :---: | :--- |
-| `naruto_shippuden_bedrock_26_10_v1_11_0.mcaddon` | `971 KB` | **Khuyên dùng** — Gói gộp tự nhập cả BP + RP |
+| `naruto_shippuden_bedrock_26_10_v1_11_0.mcaddon` | `881 KB` | **Khuyên dùng** — Gói gộp tự nhập cả BP + RP |
 | `naruto_shippuden_bp_v1_11_0.mcpack` | `233 KB` | Gói Behavior Pack tách rời |
-| `naruto_shippuden_rp_v1_11_0.mcpack` | `730 KB` | Gói Resource Pack tách rời |
-| `naruto_shippuden_bedrock_26_10_v1_11_0_source.zip` | `973 KB` | Toàn bộ mã nguồn add-on |
+| `naruto_shippuden_rp_v1_11_0.mcpack` | `640 KB` | Gói Resource Pack tách rời |
+| `naruto_shippuden_bedrock_26_10_v1_11_0_source.zip` | `883 KB` | Toàn bộ mã nguồn add-on |
 
 ### Hướng dẫn cài đặt (Mobile / Windows / Console)
 1. **Dọn cache bản cũ (nếu có)**: Mở Minecraft → *Settings* → *Storage* → xóa gói Naruto Shippuden phiên bản cũ.
@@ -178,7 +178,7 @@ node tools/package_addon.mjs            # Kiểm tra JSON/JS imports & xuất g�
 
 | Phiên bản | Ngày | Nội dung nổi bật |
 | :---: | :---: | :--- |
-| **`v1.11.0`** | 2026-12-29 | Giai đoạn 7: 6 NPC đồng minh Làng Lá, Shop Ryo, 12 Nhiệm vụ D–S, Kỳ thi Chunin/Jonin, White Zetsu & 8 model/skin HD 3D điêu khắc riêng |
+| **`v1.11.0`** | 2026-12-31 | Giai đoạn 7 (Hoàn thiện): 6 NPC đồng minh Làng Lá, Shop Ryo, 12 Nhiệm vụ D–S, Kỳ thi Chunin/Jonin, White Zetsu, 8 model/skin HD `256×256` (dọn sạch Kakashi & băng trán chéo chuẩn manga) và 12 hoạt ảnh nhàn rỗi riêng (`199` clip · `16` controller) |
 | `v1.10.0` | 2026-12-28 | Giai đoạn 6: +26 nhẫn thuật (tổng 52), Huyết Kế, Susanoo 4 biến thể, Edo Tensei, Tiên Nhân & Bát Môn |
 | `v1.9.0` | 2026-12-28 | Giai đoạn 4–5: Combat 14 vũ khí, 78 vật phẩm, 51 attachable & bộ animation nền tảng |
 | `v1.4.0` | 2026-12-28 | Đồng bộ mã nguồn nền tảng v4 |

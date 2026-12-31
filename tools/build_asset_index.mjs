@@ -333,9 +333,10 @@ for (const file of modelFiles) {
   });
 }
 
-// 4. Index ALL real animations (5 files, 150+ clips)
+// 4. Index ALL real animations (6 files, 199 clips)
 const animFileMeta = [
   { file: 'naruto_player.animation.json', group: 'player', label: 'Nhân vật' },
+  { file: 'naruto_npcs.animation.json', group: 'npcs', label: 'NPC Làng Lá' },
   { file: 'naruto_weapon_combat.animation.json', group: 'combat', label: 'Combo Vũ khí' },
   { file: 'naruto_weapons.animation.json', group: 'weapons', label: 'Tư thế Vũ khí' },
   { file: 'naruto_items.animation.json', group: 'items', label: 'Vật phẩm' },
