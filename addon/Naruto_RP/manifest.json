@@ -2,16 +2,16 @@
   "format_version": 2,
   "header": {
     "name": "Naruto Shippuden [RP]",
-    "description": "Naruto Shippuden Resource Pack v1.11.0 — 6 skin NPC Đồng minh, White Zetsu, chu kỳ nhảy mới & tài nguyên Giai đoạn 7",
+    "description": "Naruto Shippuden Resource Pack v1.12.0 — 10 mô hình & skin HD Boss Akatsuki (256x256) cùng tài nguyên Giai đoạn 8",
     "uuid": "c4b9e2a1-5f8d-43c7-9a2e-7b6d4f1e8c93",
-    "version": [1, 11, 0],
+    "version": [1, 12, 0],
     "min_engine_version": [1, 26, 10]
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "9a7c5e3b-1d8f-46a2-b4c9-5e7f3a1d9c64",
-      "version": [1, 11, 0]
+      "version": [1, 12, 0]
     }
   ]
 }

@@ -22,6 +22,7 @@ import { useAncientRinnegan, useBloodEyeEssence } from "../bloodlines/bloodline_
 import { openSusanooEssencePicker } from "../susanoo/susanoo_system.js";
 import { mapEntityToEdoSoulId } from "../edo/edo_data.js";
 import { addEdoSoulToRoster, openEdoMenu } from "../edo/edo_system.js";
+import { getNearestAkatsukiInfo, openAkatsukiHubMenu } from "../phase8/phase8_system.js";
 
 const BASIC_ELEMENTS = ["fire", "water", "wind", "lightning", "earth"];
 
@@ -546,14 +547,14 @@ export function registerEquipmentComponents(itemComponentRegistry) {
             const p = ev.source;
             if (p?.typeId !== "minecraft:player") return;
             system.run(() => {
-                const akatsuki = p.dimension.getEntities({ families: ["akatsuki"] });
-                if (akatsuki.length === 0) {
-                    p.sendMessage("§c[La Bàn Akatsuki] §fChưa phát hiện thành viên Akatsuki trong khu vực (Boss Akatsuki ra mắt Giai đoạn 9).");
+                const info = getNearestAkatsukiInfo(p);
+                if (!info) {
+                    p.sendMessage("§c[La Bàn Akatsuki] §fKhông phát hiện Boss Akatsuki gần đây. Dùng §eCuộn Triệu Hồi Akatsuki §fhoặc Cuộn Bí Kíp để mở đấu trường!");
                     return;
                 }
-                const nearest = akatsuki[0];
-                const d = Math.round(Math.hypot(nearest.location.x - p.location.x, nearest.location.z - p.location.z));
-                p.sendMessage(`§c[La Bàn Akatsuki] §fPhát hiện mục tiêu cách §e${d} ô §f(${Math.round(nearest.location.x)}, ${Math.round(nearest.location.z)}).`);
+                p.sendMessage(
+                    `§c[La Bàn Akatsuki] §fGần nhất: §e${info.name} §7(P${info.phase} · ${info.hpPct}% HP) §fcách §e${info.distance} ô §7(${info.x}, ${info.z})`
+                );
             });
         }
     });
@@ -582,7 +583,9 @@ export function registerEquipmentComponents(itemComponentRegistry) {
             const p = ev.source;
             if (p?.typeId !== "minecraft:player") return;
             system.run(() => {
-                p.sendMessage("§4[Cuộn Triệu Hồi Akatsuki] §fĐấu trường Boss Akatsuki sẽ được kích hoạt đầy đủ ở Giai đoạn 9. Giữ cuộn này cho trận chiến sắp tới!");
+                openAkatsukiHubMenu(p, () => {
+                    consumeOneHeldItem(p, "naruto:akatsuki_summon_scroll");
+                });
             });
         }
     });

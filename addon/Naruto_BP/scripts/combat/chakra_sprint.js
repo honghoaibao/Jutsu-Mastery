@@ -92,9 +92,9 @@ export function processChakraSprintTick(player, currentTick) {
         if (currentTick - lastAnimTick >= 40) {
             sprintingAnimTickMap.set(player.id, currentTick);
             player.playAnimation("animation.naruto_player.naruto_run", {
-                blendOutTime: 0.14,
+                blendOutTime: 0.16,
                 controller: "naruto_chakra_sprint_ctrl",
-                stopExpression: "!q.is_sprinting || q.is_sneaking || q.is_swimming || q.ground_speed <= 0.15"
+                stopExpression: "!q.is_on_ground || q.is_sneaking || q.is_swimming || q.ground_speed <= 0.10"
             });
         }
         if (!isLowMobileMode()) {

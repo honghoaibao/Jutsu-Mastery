@@ -116,6 +116,10 @@ function buildSoloSidebarEntries(player, currentTick) {
     if (ringCount > 0) {
         lines.push(`§dNhẫn: §f${ringCount}/10${ringCount >= 10 ? " §c[★]" : ""}`);
     }
+    const akatsukiDone = parseJsonSafe(player.getDynamicProperty(PLAYER_DP.AKATSUKI_DEFEATED), []);
+    if (Array.isArray(akatsukiDone) && akatsukiDone.length > 0) {
+        lines.push(`§cAkatsuki: §f${akatsukiDone.length}/10`);
+    }
 
     const activeDisaster = String(world.getDynamicProperty(WORLD_DP.ACTIVE_DISASTER) ?? "none");
     const endTick = Number(world.getDynamicProperty(WORLD_DP.DISASTER_END_TICK) ?? 0);

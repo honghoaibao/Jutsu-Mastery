@@ -14,11 +14,13 @@ import {
 import assetsData from '../data/generatedAssets.json';
 import { BedrockThreeViewport, type GeoBone, type GeoModelSpec } from './BedrockThreeViewport';
 import { PHASE7_EXAMS, PHASE7_QUESTS, PHASE7_SHOP_ITEMS } from '../data/phase7Logic';
+import { BOSS_ELEMENTS, PHASE8_BOSSES } from '../data/phase8Logic';
 
-type EntityFilter = 'all' | 'npc' | 'monster' | 'summon';
+type EntityFilter = 'all' | 'boss' | 'npc' | 'monster' | 'summon';
 
 const FILTER_TABS: Array<{ id: EntityFilter; label: string }> = [
   { id: 'all', label: 'Tất cả' },
+  { id: 'boss', label: 'Boss Akatsuki' },
   { id: 'npc', label: 'NPC Đồng minh' },
   { id: 'monster', label: 'Quái vật' },
   { id: 'summon', label: 'Triệu hồi' },
@@ -162,7 +164,7 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
   const allEntities = assetsData.entities;
   const [filter, setFilter] = useState<EntityFilter>('all');
   const [selectedId, setSelectedId] = useState<string>(
-    initialEntityId ?? allEntities.find((e) => e.id === 'white_zetsu')?.id ?? allEntities[0]?.id ?? ''
+    initialEntityId ?? allEntities.find((e) => e.id === 'akatsuki_pain')?.id ?? allEntities[0]?.id ?? ''
   );
   const [animId, setAnimId] = useState<string>('animation.naruto_player.idle');
   const [playing, setPlaying] = useState(false);
@@ -252,15 +254,20 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
     return [];
   }, [selected]);
 
+  const selectedBossDef = useMemo(
+    () => (selected ? PHASE8_BOSSES.find((b) => b.entityId === selected.identifier) ?? null : null),
+    [selected]
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-slate-50">
-            Thực thể, NPC &amp; Quái vật 3D
+            Thực thể, Boss Akatsuki &amp; NPC 3D
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Xem trực tiếp mô hình 3D điêu khắc riêng kèm texture HD 256×256, animation, chỉ số, spawn rule và bảng rơi đồ của {allEntities.length} thực thể trong add-on.
+            Xem trực tiếp mô hình 3D điêu khắc riêng kèm texture HD 512×512 (Boss Akatsuki) / 256×256 (NPC), animation, 3 Phase chiến đấu, 30 Nhẫn thuật Boss và bảng rơi Nhẫn/DNA của {allEntities.length} thực thể.
           </p>
         </div>
 
@@ -294,7 +301,13 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
           {filtered.map((ent) => {
             const active = selected?.id === ent.id;
             const kindLabel =
-              ent.kind === 'npc' ? 'NPC Đồng minh' : ent.kind === 'monster' ? 'Quái vật' : 'Triệu hồi';
+              ent.kind === 'boss'
+                ? 'Boss Akatsuki'
+                : ent.kind === 'npc'
+                ? 'NPC Đồng minh'
+                : ent.kind === 'monster'
+                ? 'Quái vật'
+                : 'Triệu hồi';
             const accent = ent.spawnEgg?.base_color || (ent.kind === 'npc' ? '#22C55E' : '#E14D2A');
             return (
               <button
@@ -469,6 +482,68 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
                 </div>
               </div>
 
+              {/* Akatsuki Boss 3-Phase Combat Breakdown */}
+              {selectedBossDef && (
+                <div className="bg-[#131922] border border-[#1F2937] rounded-lg p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
+                        <Skull className="w-4 h-4 text-[#F97352]" />
+                        Cơ chế 3 Phase — {selectedBossDef.title}
+                      </h3>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        Thưởng khi hạ gục: <span className="text-amber-300 font-medium">{selectedBossDef.ringLabel}</span> · <span className="font-mono text-emerald-400">dna_sample</span> · +{selectedBossDef.xpReward} XP · +{selectedBossDef.ryoReward} Ryo · Edo: <span className="font-mono text-purple-300">{selectedBossDef.soulId}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    {selectedBossDef.phases.map((p) => {
+                      const phaseColor =
+                        p.phase === 3
+                          ? 'border-rose-500/40 bg-rose-500/5'
+                          : p.phase === 2
+                          ? 'border-amber-500/40 bg-amber-500/5'
+                          : 'border-[#1F2937] bg-[#0C1017]';
+                      return (
+                        <div key={p.phase} className={`p-3.5 rounded-md border space-y-1.5 ${phaseColor}`}>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-slate-100">{p.label}</span>
+                            <span className="font-mono text-[11px] text-slate-400 whitespace-nowrap shrink-0">{p.hpRange}</span>
+                          </div>
+                          <p className="text-[#F97352] font-medium">{p.skillName}</p>
+                          <p className="text-slate-300 leading-relaxed">{p.skillDesc}</p>
+                          <p className="font-mono text-[11px] text-slate-400 pt-1">
+                            DMG ×{p.damageMult.toFixed(2)} · Tốc độ +{p.speedBoost.toFixed(2)}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {selectedBossDef.jutsus?.length > 0 && (
+                    <div className="pt-3 border-t border-[#1F2937] space-y-2">
+                      <h4 className="text-xs font-semibold text-slate-100">
+                        Bộ 3 Nhẫn Thuật Boss (xoay vòng thông minh + cảnh báo tụ ấn)
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                        {selectedBossDef.jutsus.map((j, idx) => (
+                          <div key={j.id} className="p-3 rounded-md border border-[#2B3748] bg-[#0C1017] space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-slate-100 truncate">#{idx + 1} {j.name}</span>
+                              <span className="font-mono text-[11px] text-amber-300 shrink-0">P{j.unlockPhase}</span>
+                            </div>
+                            <p className="text-[11px] text-sky-300">{BOSS_ELEMENTS[j.element] ?? j.element}</p>
+                            <p className="text-slate-300 leading-relaxed">{j.desc}</p>
+                            <p className="font-mono text-[11px] text-slate-400 pt-0.5">
+                              Hồi {j.cooldownSec}s · Tầm {j.range} ô{j.telegraphTicks > 0 ? ` · Tụ ${(j.telegraphTicks / 20).toFixed(1)}s` : ''}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Spawn Rules + Variants + Loot Table (White Zetsu etc.) */}
               {(selected.spawnRule || selected.loot.length > 0 || selected.variantGroups.length > 0) && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -512,8 +587,8 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
                     <div className="bg-[#131922] border border-[#1F2937] rounded-lg p-5 space-y-2.5">
                       <h3 className="text-sm font-semibold text-slate-100">Bảng rơi đồ (Loot Table)</h3>
                       <div className="divide-y divide-[#1F2937]/70 text-xs">
-                        {selected.loot.map((drop) => (
-                          <div key={drop.itemId} className="py-2 flex items-center justify-between gap-2">
+                        {selected.loot.map((drop, idx) => (
+                          <div key={`${drop.itemId}-${idx}`} className="py-2 flex items-center justify-between gap-2">
                             <div className="min-w-0">
                               <p className="text-slate-100 font-medium truncate">{drop.nameVi}</p>
                               <p className="text-[11px] font-mono text-slate-500 truncate">
@@ -643,14 +718,18 @@ export function EntitiesView({ initialEntityId }: EntitiesViewProps) {
                   <div className="w-28 h-28 checker-bg rounded border border-[#2B3748] flex items-center justify-center p-2 shrink-0">
                     <img
                       src={selected.skinUrl}
-                      alt={`Skin UV 256x256 của ${selected.displayNameVi}`}
+                      alt={`Skin UV ${selected.id.startsWith('akatsuki_') ? '512x512' : '256x256'} của ${selected.displayNameVi}`}
                       loading="lazy"
                       decoding="async"
                       className="w-full h-full object-contain pixelated"
                     />
                   </div>
                   <div className="flex-1 min-w-0 space-y-1.5">
-                    <p className="text-sm font-semibold text-slate-100">Ảnh trải UV Skin HD (256×256 PNG · hệ UV 128×128)</p>
+                    <p className="text-sm font-semibold text-slate-100">
+                      {selected.id.startsWith('akatsuki_')
+                        ? 'Ảnh trải UV Skin Ultra-HD (512×512 PNG · HD 4× · hệ UV 128×128)'
+                        : 'Ảnh trải UV Skin HD (256×256 PNG · hệ UV 128×128)'}
+                    </p>
                     <p className="text-xs font-mono text-slate-400 break-all">{selected.skinPath}.png</p>
                     <p className="text-xs text-slate-500">
                       Tệp BP: <span className="font-mono text-slate-400">{selected.bpRelPath}</span>

@@ -242,13 +242,22 @@ function buildBedrockCubeGeometry(
     !downRect &&
     Boolean(eastRect) &&
     Boolean(westRect);
+  const isThinNSCard =
+    sz <= 1.0 &&
+    !eastRect &&
+    !westRect &&
+    !upRect &&
+    !downRect &&
+    Boolean(northRect) &&
+    Boolean(southRect);
 
   if (northRect) {
     const uv = normalizeFaceUV(northRect, texW, texH);
     buildFaceQuad(positions, normals, uvs, indices, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], uv);
   }
   if (southRect) {
-    const uv = normalizeFaceUV(southRect, texW, texH);
+    const raw = normalizeFaceUV(southRect, texW, texH);
+    const uv = isThinNSCard ? { u0: raw.u1, v0: raw.v0, u1: raw.u0, v1: raw.v1 } : raw;
     buildFaceQuad(positions, normals, uvs, indices, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], uv);
   }
   if (eastRect) {
@@ -277,7 +286,7 @@ function buildBedrockCubeGeometry(
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeBoundingSphere();
-  geo.userData.isThinEWCard = isThinEWCard;
+  geo.userData.isThinEWCard = isThinEWCard || isThinNSCard;
   return geo;
 }
 

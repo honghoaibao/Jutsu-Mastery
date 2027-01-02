@@ -35,20 +35,20 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
 
   const highlights = [
     {
-      title: '6 NPC Đồng minh Làng Lá',
-      detail: 'Hokage Tsunade, Tenten, Chủ Quán Ichiraku, Kakashi, Giám khảo Kỳ thi & Sakura — bất tử, model 3D & skin HD 256×256 riêng và menu ActionFormData.',
+      title: '10 Boss Akatsuki (3 Phase & 30 Nhẫn Thuật)',
+      detail: 'Pain, Konan, Itachi, Kisame, Deidara, Sasori, Hidan, Kakuzu, Zetsu & Obito — mỗi boss 3 chiêu riêng có cảnh báo tụ ấn, hồi chiêu, Kamui, phản đòn Jashin & gọi White Zetsu.',
     },
     {
-      title: 'Shop Ryo (Tenten & Ichiraku)',
-      detail: '14 vũ khí/đạo cụ chiến đấu (Kunai, Shuriken, Bùa nổ, Kiếm…) và 6 món ramen/thuốc hồi HP & Chakra giao dịch bằng Ryo.',
+      title: '10 Mô hình 3D điêu khắc & Skin Ultra-HD 512×512',
+      detail: 'Áo choàng mây đỏ cổ cao 3 mặt cắt UV chuẩn xác (chống lem viền), kèm Rinnegan/Sharingan chi tiết, cánh giấy Konan, đao Samehada, lưỡi hái Hidan, 4 mặt nạ Kakuzu & mặt nạ xoáy Obito.',
     },
     {
-      title: '12 Nhiệm vụ D–S & Kỳ thi',
-      detail: 'Nhận/trả nhiệm vụ theo dõi trực tiếp trên HUD sidebar; Kỳ thi Chunin (2 đợt) và Jonin (3 đợt) có kiểm soát rời trận & tử vong.',
+      title: 'Rơi 10 Nhẫn Akatsuki, DNA & Vật phẩm hiếm',
+      detail: 'Khớp 1-1 với 10 chiếc nhẫn sẵn có, bảo đảm dna_sample, Ryo, vải Akatsuki và đồ hiếm (Rinnegan Cổ, Samehada, Lưỡi hái Hidan, Mặt nạ Obito) + mở linh hồn Edo.',
     },
     {
-      title: 'Quái vật White Zetsu',
-      detail: 'Xuất hiện ban đêm trên Overworld, tự phân tách 1 lần duy nhất khi ≤40% HP, rơi Ryo/DNA và làm vật chứa Edo Tensei (<30% HP).',
+      title: 'Tích hợp La bàn, Cuộn Triệu Hồi & HUD',
+      detail: 'Dùng La bàn dò Boss gần nhất, Cuộn Triệu Hồi mở Đấu Trường 10 Boss (tích hợp trong Cuộn Bí Kíp), theo dõi tiến độ Akatsuki X/10 ngay trên Sidebar.',
     },
   ];
 
@@ -184,7 +184,7 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
 
       <section className="grid grid-cols-2 lg:grid-cols-4 border border-[#1F2937] rounded-lg bg-[#131922] divide-y lg:divide-y-0 lg:divide-x divide-[#1F2937]">
         {[
-          { label: 'Tổng Nhẫn thuật', value: `${SITE_SUMMARY.totalJutsus}`, sub: '6 NPC + White Zetsu mới' },
+          { label: 'Tổng Nhẫn thuật', value: `${SITE_SUMMARY.totalJutsus}`, sub: '+10 Boss Akatsuki 3 Phase' },
           { label: 'Tệp Script JS', value: `${SITE_SUMMARY.jsCount}`, sub: `${SITE_SUMMARY.importCount} import hợp lệ` },
           { label: 'Tệp JSON', value: `${SITE_SUMMARY.jsonCount}`, sub: '0 lỗi cú pháp' },
           { label: 'Dung lượng .mcaddon', value: formatKb(SITE_SUMMARY.mcaddonSizeBytes), sub: 'BP + RP sạch ở gốc' },
@@ -204,8 +204,8 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { id: 'entities' as const, label: 'Thực thể & NPC', count: `${SITE_SUMMARY.counts.entities} mẫu`, sub: '6 NPC, White Zetsu & Edo 3D', icon: Users },
-            { id: 'textures' as const, label: 'Texture', count: `${SITE_SUMMARY.counts.textures} ảnh`, sub: 'Gồm 12 skin & VFX entity', icon: ImageIcon },
+            { id: 'entities' as const, label: 'Thực thể & NPC', count: `${SITE_SUMMARY.counts.entities} mẫu`, sub: '10 Boss, 6 NPC, Zetsu & Edo', icon: Users },
+            { id: 'textures' as const, label: 'Texture', count: `${SITE_SUMMARY.counts.textures} ảnh`, sub: 'Gồm 18 skin entity HD', icon: ImageIcon },
             { id: 'items' as const, label: 'Vật phẩm', count: `${SITE_SUMMARY.counts.items} mục`, sub: 'Chỉ số & lệnh /give', icon: Package },
             { id: 'models' as const, label: 'Mô hình 3D', count: `${SITE_SUMMARY.counts.models} mẫu`, sub: 'Xem xoay .geo.json', icon: Box },
             { id: 'animations' as const, label: 'Animation', count: `${SITE_SUMMARY.counts.animations} clip`, sub: 'Phát trực tiếp trên rig', icon: Film },

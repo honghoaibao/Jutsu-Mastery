@@ -242,8 +242,10 @@ export function castSusanooSignatureSkill(player, currentTick = system.currentTi
             t.applyDamage(stage >= 4 ? 22 : 16, { cause: "magic", damagingEntity: player });
             spawnRing(dim, "naruto:genjutsu_mist", t.location, 1.8, 8, 0.8);
             if (stage >= 3 && currentTick >= kotoReady) {
-                t.addEffect("confusion", t.typeId === "minecraft:player" ? 50 : 120, { amplifier: 1 });
-                t.addEffect("slowness", t.typeId === "minecraft:player" ? 50 : 120, { amplifier: 2 });
+                try {
+                    t.addEffect("nausea", t.typeId === "minecraft:player" ? 50 : 120, { amplifier: 1 });
+                    t.addEffect("slowness", t.typeId === "minecraft:player" ? 50 : 120, { amplifier: 2 });
+                } catch { /* ignore */ }
             }
         }
         playDimSoundSafe(dim, "beacon.power", origin, { volume: 0.9, pitch: 1.5 });
@@ -317,8 +319,8 @@ export function castSusanooSignatureSkill(player, currentTick = system.currentTi
         spawnRing(dim, "naruto:shockwave_ring", player.location, 4.0, 14, 0.45);
         playDimSoundSafe(dim, "mob.wither.break_block", player.location, { volume: 0.9, pitch: 0.7 });
         for (const t of hits) {
-            t.applyDamage(stage >= 4 ? 26 : 18, { cause: "magic", damagingEntity: player });
-            t.applyKnockback(dir.x, dir.z, 2.2, 0.4);
+            try { t.applyDamage(stage >= 4 ? 26 : 18, { cause: "magic", damagingEntity: player }); } catch { /* ignore */ }
+            try { t.applyKnockback({ x: dir.x * 2.2, z: dir.z * 2.2 }, 0.4); } catch { /* ignore */ }
         }
         if (stage >= 3 && hasPlayerKekkei(player, "rinnegan")) {
             const impact = {

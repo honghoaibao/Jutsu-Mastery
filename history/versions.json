@@ -1,18 +1,35 @@
 [
   {
+    "version": "1.12.0",
+    "phase": "Giai đoạn 8",
+    "date": "2026-12-31",
+    "title": "10 Boss Akatsuki (3 Phase), Drop Nhẫn & Mẫu DNA",
+    "status": "current",
+    "ref": "v1.12.0 (Workspace)",
+    "tags": ["Tính năng", "Tài nguyên", "Đóng gói"],
+    "summary": "Nâng cấp từ v1.11.0 lên v1.12.0 với 10 Boss Akatsuki (3 phase tự động), 10 mô hình 3D điêu khắc + skin HD 256×256 áo choàng mây đỏ, 10 loot table rơi Nhẫn & Mẫu DNA, nối sống La Bàn Truy Tung và Cuộn Triệu Hồi.",
+    "metrics": {
+      "jutsus": 52,
+      "items": 78,
+      "models": 41,
+      "textures": 121
+    },
+    "file": "v1.12.0.md"
+  },
+  {
     "version": "1.11.0",
     "phase": "Giai đoạn 7",
     "date": "2026-12-29",
     "title": "6 NPC Đồng minh, Shop Ryo, Nhiệm vụ D–S, Kỳ thi & White Zetsu",
-    "status": "current",
+    "status": "released",
     "ref": "v1.11.0 (Workspace)",
     "tags": ["Tính năng", "Tài nguyên", "Đóng gói"],
-    "summary": "Nâng cấp từ v1.10.0 lên v1.11.0 với 6 NPC Làng Lá, Shop Ryo Tenten/Ichiraku, 12 nhiệm vụ hạng D–S, Kỳ thi Chunin/Jonin, quái naruto:white_zetsu phân tách <=40% HP và 7 skin 64×64 mới.",
+    "summary": "Nâng cấp từ v1.10.0 lên v1.11.0 với 6 NPC Làng Lá, Shop Ryo Tenten/Ichiraku, 12 nhiệm vụ hạng D–S, Kỳ thi Chunin/Jonin, quái naruto:white_zetsu phân tách <=40% HP và skin HD 256×256 mới.",
     "metrics": {
       "jutsus": 52,
       "items": 78,
-      "models": 22,
-      "textures": 110
+      "models": 31,
+      "textures": 111
     },
     "file": "v1.11.0.md"
   },

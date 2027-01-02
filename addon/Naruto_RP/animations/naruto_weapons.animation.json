@@ -6,16 +6,16 @@
       "bones": {
         "hold_root": {
           "position": [
-            "c.item_slot == 'off_hand' ? 1.5 : -1.5",
-            2,
-            -2.5
+            "c.item_slot == 'off_hand' ? 1.0 : -1.0",
+            0.8,
+            -1.2
           ],
           "rotation": [
-            -12,
+            -10,
             "c.item_slot == 'off_hand' ? 8 : -8",
             0
           ],
-          "scale": 0.72
+          "scale": 0.68
         }
       }
     },
@@ -23,29 +23,21 @@
       "loop": true,
       "bones": {
         "hold_root": {
-          "position": [
-            0,
-            0.5,
-            -1.5
-          ],
-          "rotation": [
-            12,
-            0,
-            0
-          ],
+          "position": [0, 0, -0.25],
+          "rotation": [10, 0, 0],
           "scale": 0.85
         }
       }
     },
     "animation.naruto_weapon_heavy.idle": {
       "loop": true,
-      "animation_length": 2,
+      "animation_length": 2.0,
       "bones": {
         "item_mesh": {
           "rotation": [
-            "math.sin(q.life_time * 95) * 2.5",
-            0,
-            "math.cos(q.life_time * 75) * 1.5"
+            "math.sin(q.life_time * 95) * 3.0",
+            "math.sin(q.life_time * 47.5) * 1.5",
+            "math.cos(q.life_time * 75) * 2.0"
           ]
         }
       }
@@ -57,12 +49,12 @@
         "item_mesh": {
           "position": [
             0,
-            "-0.8 + math.abs(math.sin(q.anim_time * 642.857)) * 0.35",
-            2.2
+            "-0.25 + math.sin(q.anim_time * 642.857) * 0.22",
+            0.8
           ],
           "rotation": [
-            "-48 + math.sin(q.anim_time * 642.857) * 4",
-            0,
+            "-42 + math.sin(q.anim_time * 642.857) * 6",
+            -4,
             10
           ]
         }
@@ -72,40 +64,27 @@
       "loop": true,
       "bones": {
         "item_mesh": {
-          "position": [
-            0,
-            -1.2,
-            -1
-          ],
-          "rotation": [
-            22,
-            -12,
-            6
-          ]
+          "position": [0, -0.5, -0.4],
+          "rotation": [18, -10, 6]
         }
       }
     },
     "animation.naruto_weapon_heavy.attack": {
       "loop": false,
-      "animation_length": 0.3,
+      "animation_length": 0.32,
       "bones": {
         "item_mesh": {
+          "position": {
+            "0.0": [0, 0.6, 0.8],
+            "0.1": [0.4, -0.4, -2.8],
+            "0.22": [0.2, -0.2, -1.2],
+            "0.32": [0, 0, 0]
+          },
           "rotation": {
-            "0.0": [
-              -38,
-              -14,
-              8
-            ],
-            "0.1": [
-              58,
-              22,
-              -12
-            ],
-            "0.3": [
-              0,
-              0,
-              0
-            ]
+            "0.0": [-48, -18, 12],
+            "0.1": [68, 28, -18],
+            "0.22": [24, 10, -6],
+            "0.32": [0, 0, 0]
           }
         }
       }
@@ -115,13 +94,9 @@
       "animation_length": 1.6,
       "bones": {
         "item_mesh": {
-          "position": [
-            0,
-            2.2,
-            -1.8
-          ],
+          "position": [0, 1.2, -1.0],
           "rotation": [
-            "24 + math.sin(q.life_time * 220) * 3",
+            "24 + math.sin(q.life_time * 220) * 4",
             -16,
             12
           ]
@@ -133,16 +108,16 @@
       "bones": {
         "hold_root": {
           "position": [
-            "c.item_slot == 'off_hand' ? 1.0 : -1.0",
-            1.8,
-            -1.5
+            "c.item_slot == 'off_hand' ? 0.8 : -0.8",
+            0.8,
+            -0.9
           ],
           "rotation": [
             4,
             "c.item_slot == 'off_hand' ? 10 : -10",
             0
           ],
-          "scale": 0.68
+          "scale": 0.72
         }
       }
     },
@@ -150,29 +125,21 @@
       "loop": true,
       "bones": {
         "hold_root": {
-          "position": [
-            0,
-            0.2,
-            -0.5
-          ],
-          "rotation": [
-            10,
-            0,
-            0
-          ],
-          "scale": 0.78
+          "position": [0, 0, -0.1],
+          "rotation": [8, 0, 0],
+          "scale": 0.82
         }
       }
     },
     "animation.naruto_weapon_kunai.idle": {
       "loop": true,
-      "animation_length": 2,
+      "animation_length": 2.0,
       "bones": {
         "item_mesh": {
           "rotation": [
-            "math.sin(q.life_time * 130) * 3.5",
-            0,
-            "math.cos(q.life_time * 95) * 2.0"
+            "math.sin(q.life_time * 130) * 4.0",
+            "math.sin(q.life_time * 65) * 2.0",
+            "math.cos(q.life_time * 95) * 2.5"
           ]
         }
       }
@@ -184,13 +151,13 @@
         "item_mesh": {
           "position": [
             0,
-            "-0.45 + math.abs(math.sin(q.anim_time * 642.857)) * 0.25",
-            1.4
+            "-0.2 + math.sin(q.anim_time * 642.857) * 0.18",
+            0.6
           ],
           "rotation": [
-            "-62 + math.sin(q.anim_time * 642.857) * 5",
+            "-56 + math.sin(q.anim_time * 642.857) * 6",
             0,
-            "math.cos(q.anim_time * 642.857) * 3"
+            "math.cos(q.anim_time * 642.857) * 4"
           ]
         }
       }
@@ -199,16 +166,8 @@
       "loop": true,
       "bones": {
         "item_mesh": {
-          "position": [
-            0,
-            -0.8,
-            0
-          ],
-          "rotation": [
-            18,
-            -18,
-            8
-          ]
+          "position": [0, -0.35, 0],
+          "rotation": [16, -14, 6]
         }
       }
     },
@@ -218,38 +177,15 @@
       "bones": {
         "item_mesh": {
           "position": {
-            "0.0": [
-              0,
-              0,
-              2
-            ],
-            "0.08": [
-              0,
-              0,
-              -4.5
-            ],
-            "0.24": [
-              0,
-              0,
-              0
-            ]
+            "0.0": [0, 0.2, 1.2],
+            "0.08": [0, -0.2, -3.6],
+            "0.16": [0, -0.1, -1.6],
+            "0.24": [0, 0, 0]
           },
           "rotation": {
-            "0.0": [
-              -24,
-              0,
-              0
-            ],
-            "0.08": [
-              42,
-              0,
-              0
-            ],
-            "0.24": [
-              0,
-              0,
-              0
-            ]
+            "0.0": [-28, -8, 6],
+            "0.08": [48, 14, -8],
+            "0.24": [0, 0, 0]
           }
         }
       }
@@ -259,14 +195,10 @@
       "animation_length": 1.6,
       "bones": {
         "item_mesh": {
-          "position": [
-            0,
-            1.4,
-            -1.6
-          ],
+          "position": [0, 0.9, -1.0],
           "rotation": [
-            "22 + math.sin(q.life_time * 260) * 3",
-            -14,
+            "22 + math.sin(q.life_time * 260) * 4",
+            -12,
             10
           ]
         }
@@ -277,16 +209,16 @@
       "bones": {
         "hold_root": {
           "position": [
-            "c.item_slot == 'off_hand' ? 1.0 : -1.0",
-            2,
-            -1.5
+            "c.item_slot == 'off_hand' ? 0.7 : -0.7",
+            0.9,
+            -0.8
           ],
           "rotation": [
             0,
             "c.item_slot == 'off_hand' ? 12 : -12",
             0
           ],
-          "scale": 0.65
+          "scale": 0.68
         }
       }
     },
@@ -294,28 +226,20 @@
       "loop": true,
       "bones": {
         "hold_root": {
-          "position": [
-            0,
-            0.5,
-            -0.5
-          ],
-          "rotation": [
-            0,
-            0,
-            0
-          ],
-          "scale": 0.72
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0],
+          "scale": 0.76
         }
       }
     },
     "animation.naruto_weapon_throwable.idle": {
       "loop": true,
-      "animation_length": 2,
+      "animation_length": 2.0,
       "bones": {
         "item_mesh": {
           "rotation": [
-            "math.sin(q.life_time * 140) * 6",
-            0,
+            "math.sin(q.life_time * 140) * 5",
+            "math.sin(q.life_time * 90) * 3",
             "math.cos(q.life_time * 110) * 3"
           ]
         }
@@ -328,11 +252,11 @@
         "item_mesh": {
           "position": [
             0,
-            "-0.4 + math.abs(math.sin(q.anim_time * 642.857)) * 0.25",
-            1.2
+            "-0.2 + math.sin(q.anim_time * 642.857) * 0.16",
+            0.5
           ],
           "rotation": [
-            "-34 + math.sin(q.anim_time * 642.857) * 8",
+            "-30 + math.sin(q.anim_time * 642.857) * 8",
             0,
             0
           ]
@@ -343,16 +267,8 @@
       "loop": true,
       "bones": {
         "item_mesh": {
-          "position": [
-            0,
-            -0.8,
-            0.4
-          ],
-          "rotation": [
-            12,
-            0,
-            0
-          ]
+          "position": [0, -0.35, 0.2],
+          "rotation": [12, 0, 0]
         }
       }
     },
@@ -362,38 +278,14 @@
       "bones": {
         "item_mesh": {
           "position": {
-            "0.0": [
-              0,
-              0.4,
-              1.2
-            ],
-            "0.1": [
-              0,
-              0.2,
-              -3.5
-            ],
-            "0.24": [
-              0,
-              0,
-              0
-            ]
+            "0.0": [0, 0.4, 0.8],
+            "0.1": [0, 0.1, -2.8],
+            "0.24": [0, 0, 0]
           },
           "rotation": {
-            "0.0": [
-              -36,
-              0,
-              0
-            ],
-            "0.1": [
-              64,
-              0,
-              0
-            ],
-            "0.24": [
-              0,
-              0,
-              0
-            ]
+            "0.0": [-42, 0, 0],
+            "0.1": [68, 0, 0],
+            "0.24": [0, 0, 0]
           }
         }
       }
@@ -403,13 +295,9 @@
       "animation_length": 1.6,
       "bones": {
         "item_mesh": {
-          "position": [
-            0,
-            1.5,
-            -1.4
-          ],
+          "position": [0, 1.0, -0.9],
           "rotation": [
-            "-18 + math.sin(q.life_time * 280) * 4",
+            "-18 + math.sin(q.life_time * 280) * 5",
             0,
             0
           ]
@@ -421,16 +309,16 @@
       "bones": {
         "hold_root": {
           "position": [
-            "c.item_slot == 'off_hand' ? 0.8 : -0.8",
-            1.6,
-            -1.2
+            "c.item_slot == 'off_hand' ? 0.6 : -0.6",
+            0.8,
+            -0.7
           ],
           "rotation": [
             8,
-            "c.item_slot == 'off_hand' ? 28 : -28",
+            "c.item_slot == 'off_hand' ? 24 : -24",
             0
           ],
-          "scale": 0.62
+          "scale": 0.66
         }
       }
     },
@@ -438,28 +326,20 @@
       "loop": true,
       "bones": {
         "hold_root": {
-          "position": [
-            0,
-            0.6,
-            0
-          ],
-          "rotation": [
-            15,
-            0,
-            0
-          ],
-          "scale": 0.68
+          "position": [0, 0, 0],
+          "rotation": [10, 0, 0],
+          "scale": 0.72
         }
       }
     },
     "animation.naruto_item_prop.idle": {
       "loop": true,
-      "animation_length": 2,
+      "animation_length": 2.0,
       "bones": {
         "item_mesh": {
           "position": [
             0,
-            "math.sin(q.life_time * 120) * 0.45",
+            "math.sin(q.life_time * 120) * 0.25",
             0
           ],
           "rotation": [
@@ -477,13 +357,13 @@
         "item_mesh": {
           "position": [
             0,
-            "-0.5 + math.abs(math.sin(q.anim_time * 642.857)) * 0.25",
-            1
+            "-0.2 + math.sin(q.anim_time * 642.857) * 0.16",
+            0.4
           ],
           "rotation": [
-            "-24 + math.sin(q.anim_time * 642.857) * 5",
+            "-20 + math.sin(q.anim_time * 642.857) * 5",
             0,
-            6
+            5
           ]
         }
       }
@@ -492,16 +372,8 @@
       "loop": true,
       "bones": {
         "item_mesh": {
-          "position": [
-            0,
-            -0.6,
-            -0.5
-          ],
-          "rotation": [
-            10,
-            0,
-            0
-          ]
+          "position": [0, -0.3, -0.2],
+          "rotation": [10, 0, 0]
         }
       }
     },
@@ -511,21 +383,9 @@
       "bones": {
         "item_mesh": {
           "rotation": {
-            "0.0": [
-              -16,
-              0,
-              0
-            ],
-            "0.1": [
-              22,
-              0,
-              0
-            ],
-            "0.22": [
-              0,
-              0,
-              0
-            ]
+            "0.0": [-18, 0, 0],
+            "0.1": [26, 0, 0],
+            "0.22": [0, 0, 0]
           }
         }
       }
@@ -537,8 +397,8 @@
         "item_mesh": {
           "position": [
             0,
-            "1.6 + math.sin(q.life_time * 420) * 0.35",
-            -1.4
+            "0.9 + math.sin(q.life_time * 420) * 0.22",
+            -0.8
           ],
           "rotation": [
             "18 + math.sin(q.life_time * 420) * 6",

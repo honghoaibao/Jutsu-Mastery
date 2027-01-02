@@ -2,6 +2,12 @@
 
 Tất cả các thay đổi quan trọng của dự án được ghi nhận tại đây.
 
+## [1.12.0] — 2026-12-31 (Giai đoạn 8)
+- **10 Boss Akatsuki (3 Phase)**: `akatsuki_pain`, `akatsuki_konan`, `akatsuki_itachi`, `akatsuki_kisame`, `akatsuki_deidara`, `akatsuki_sasori`, `akatsuki_hidan`, `akatsuki_kakuzu`, `akatsuki_zetsu`, `akatsuki_obito` với thanh máu Boss (`minecraft:boss`) và chuyển phase tự động ở `≤65%` / `≤32% HP`.
+- **10 Mô hình 3D điêu khắc & Skin HD `256×256`**: Áo choàng mây đỏ cổ cao kèm phụ kiện riêng (cánh giấy Konan, đuôi bọ cạp Sasori, Samehada Kisame, 4 mặt nạ nguyên tố Kakuzu, áo lá Zetsu, mặt nạ xoắn cam Obito).
+- **Loot Table, Nhẫn Akatsuki & Drop DNA**: 10 bảng rơi đồ rơi chắc chắn Ryo, Vải Mây Đỏ, Mẫu Gen (`dna_sample`), đúng 10 Nhẫn Akatsuki (`ring_rei` → `ring_ku`) và vật phẩm hiếm (`samehada`, `hidan_scythe`, `obito_mask`, `blood_eye_essence`, `ancient_rinnegan`).
+- **Tích hợp đầy đủ**: Kích hoạt **La Bàn Truy Tung**, **Cuộn Triệu Hồi Akatsuki**, **Cuộn Bí Kíp Ninja**, **HUD Sidebar (`Akatsuki: X/10`)** và 4 lệnh Operator mới (`naruto:akatsuki_spawn`, `phase`, `kill_all`, `reset`).
+
 ## [1.11.0] — 2026-12-29 (Giai đoạn 7)
 - **6 NPC Đồng minh Làng Lá**: `npc_hokage`, `npc_merchant` (Tenten), `npc_ramen` (Ichiraku), `npc_sensei` (Kakashi), `exam_proctor` (Giám khảo) và `npc_medic` (Sakura), bất tử và tương tác qua `ActionFormData`.
 - **Shop Ryo & Kinh tế**: Tenten bán 14 vũ khí/đạo cụ, Ichiraku bán 6 món ramen/thuốc hồi HP & Chakra.

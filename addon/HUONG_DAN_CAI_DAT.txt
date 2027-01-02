@@ -1,37 +1,38 @@
-GÓI ADD-ON NARUTO SHIPPUDEN - GIAI ĐOẠN 7: 6 NPC ĐỒNG MINH, SHOP RYO, NHIỆM VỤ D–S, KỲ THI & WHITE ZETSU (v1.11.0 - BEDROCK 26.10)
+GÓI ADD-ON NARUTO SHIPPUDEN - GIAI ĐOẠN 8: 10 BOSS AKATSUKI (3 PHASE), NHẪN & DROP DNA (v1.12.0 - BEDROCK 26.10)
 ===================================================================================================================================
 
-1. CẬP NHẬT CHÍNH TRONG GIAI ĐOẠN 7 (v1.10.0 -> v1.11.0):
-   - 6 NPC Đồng minh Làng Lá (bảo vệ bất tử trước đòn đánh, tương tác mở menu trực tiếp):
-     * Hokage Tsunade (naruto:npc_hokage): Giao/trả 12 Nhiệm vụ Hạng D -> S & Thăng cấp Ninja.
-     * Thương Nhân Tenten (naruto:npc_merchant): Shop Ryo bán 14 vũ khí, nhẫn cụ, cuộn giấy & giáp.
-     * Chủ Quán Ichiraku (naruto:npc_ramen): Shop Ryo bán 6 món Ramen, Dango & đan dược hồi phục.
-     * Sư Phụ Kakashi (naruto:npc_sensei): Luyện tập thực chiến (+90 XP, hồi 2p) & Tẩy điểm SP (Reset).
-     * Giám Khảo Ibiki (naruto:exam_proctor): Tổ chức Kỳ thi Chunin (2 vòng Zetsu) & Thử thách Jonin (3 vòng Zetsu).
-     * Y Nhẫn Sakura (naruto:npc_medic): Trị liệu hồi đầy HP/Chakra & giải hiệu ứng xấu (miễn phí cho Học viên/Genin).
+1. CẬP NHẬT CHÍNH TRONG GIAI ĐOẠN 8 (v1.11.0 -> v1.12.0):
+   - 10 Boss Akatsuki hoàn chỉnh với mô hình 3D điêu khắc riêng, áo choàng mây đỏ & skin HD 256×256:
+     * Pain (Thiên Đạo) — Nhẫn Linh (ring_rei) — 520 HP — Thần La Thiên Chinh / Vạn Tượng Thiên Dẫn / Địa Bạo
+     * Konan — Nhẫn Bạch (ring_byaku) — 380 HP — Bão Phi Tiêu Giấy / Đôi Cánh Thiên Sứ / Bùa Nổ Liên Hoàn
+     * Itachi Uchiha — Nhẫn Chu (ring_shu) — 480 HP — Hào Hỏa Cầu / Amaterasu & Tsukuyomi / Susanoo Huyết Hồng
+     * Kisame Hoshigaki — Nhẫn Nam (ring_nan) — 460 HP — Samehada Hút Chakra / Thủy Lao / Đại Bạo Thủy Xung Ba
+     * Deidara — Nhẫn Thanh (ring_sei) — 360 HP — Bom C1 / Rồng Đất Sét C2 / C4 Karura
+     * Sasori (Xích Sa) — Nhẫn Ngọc (ring_gyoku) — 400 HP — Hiruko / Thiết Sa Độc / Bách Cơ Rối
+     * Hidan — Nhẫn Tam (ring_san) — 420 HP — Huyết Trảm / Huyết Ấn Jashin (phản 25%) / Cuồng Bạo Bất Tử
+     * Kakuzu — Nhẫn Bắc (ring_hoku) — 490 HP — Địa Oán Ngu / Tứ Nguyên Tố / Hợp Nhất Ngũ Tâm
+     * Zetsu (Hắc & Bạch) — Nhẫn Huyền (ring_gen) — 340 HP — Bào Tử / Viện Binh White Zetsu / Hắc Zetsu
+     * Obito Uchiha (Tobi) — Nhẫn Không (ring_ku) — 500 HP — Hư Vô Kamui / Bộc Phong Loạn Vũ / Hắc Nhãn
 
-   - Quái vật & Vật chứa Edo mới: White Zetsu (naruto:white_zetsu)
-     * Spawn tự nhiên ban đêm trên mặt đất Overworld (theo nhóm 1–3).
-     * Tự phân bào tạo 1 bản sao nhỏ khi HP tụt xuống <= 40% (chỉ tách 1 lần để tối ưu FPS).
-     * Rơi đồng 10 Ryo, Mảnh Chakra, Vải Nhẫn Giả & 25% rơi Mẫu Gen Linh Hồn (dna_sample).
-     * Tương thích trực tiếp làm vật chứa (<30% HP) cho Uế Thổ Chuyển Sinh (Edo Tensei).
+   - Cơ chế chiến đấu 3 Phase & Drop chuẩn:
+     * Chuyển Phase tự động ở ≤ 65% HP (Phase 2) và ≤ 32% HP (Phase 3) kèm hiệu ứng sóng xung kích & cảnh báo.
+     * Mỗi Boss đều có thanh máu Boss HUD (minecraft:boss), rơi chắc chắn Mẫu Gen Linh Hồn (dna_sample), Ryo, Vải Akatsuki, Nhẫn Akatsuki riêng & vật phẩm hiếm (Samehada, Lưỡi Hái Hidan, Mặt Nạ Obito, Huyết Nhãn Chi Tinh, Mắt Luân Hồi Cổ...).
+     * La Bàn Truy Tung (naruto:akatsuki_compass) chỉ chính xác Boss gần nhất (Phase, % HP, khoảng cách, tọa độ).
+     * Cuộn Triệu Hồi Akatsuki (naruto:akatsuki_summon_scroll) mở Menu chọn 1 trong 10 Boss (hoặc mở qua Cuộn Bí Kíp Ninja).
+     * Tự động cộng BOSS_KILLS, AKATSUKI_DEFEATED (X/10 hiển thị trên HUD), XP, Ryo & mở khóa linh hồn Edo tương ứng.
 
-   - Hệ thống Nhiệm vụ Hạng D -> S & Kỳ thi Chunin/Jonin:
-     * Mở trực tiếp qua NPC hoặc nút "Làng Lá: NPC, Shop Ryo, Nhiệm Vụ & Kỳ Thi" trong Cuộn Bí Kíp Ninja.
-     * Tiến độ nhiệm vụ hiển thị trực tiếp trên bảng HUD bên phải.
-     * Vượt Kỳ thi Chunin/Jonin tự động mở khóa điều kiện thăng bậc tại Hokage Tsunade.
-
-   - Nâng cấp trước đó (v1.10.0) vẫn giữ nguyên: 52 Nhẫn thuật, Susanoo 4 cấp/4 biến thể, Edo Tensei, Tiên Nhân, Bát Môn & bộ animation Nhảy/Rơi/Tiếp đất mới.
+   - Toàn bộ tính năng Giai đoạn 1–7 vẫn giữ nguyên và tương thích lưu trữ (giữ nguyên UUID & Dynamic Property keys).
 
 2. CÁCH CÀI ĐẶT:
-   - Mở Minecraft -> Settings -> Storage -> Xóa gói Naruto Shippuden cũ nếu cần làm mới cache.
-   - Mở trực tiếp file `naruto_shippuden_bedrock_26_10_v1_11_0.mcaddon` để tự nhập cả BP và RP.
-   - Bật cả Behavior Pack [1.11.0] và Resource Pack [1.11.0] trong thế giới (giữ nguyên UUID & dữ liệu cũ).
+   - Mở Minecraft -> Settings -> Storage -> Xóa gói Naruto Shippuden phiên bản cũ nếu cần làm mới cache.
+   - Mở trực tiếp file `naruto_shippuden_bedrock_26_10_v1_12_0.mcaddon` để tự nhập cả BP và RP.
+   - Bật cả Behavior Pack [1.12.0] và Resource Pack [1.12.0] trong thế giới (Bedrock 26.10+).
 
 3. LỆNH TEST NHANH (Operator):
-   * /scriptevent naruto:phase7_spawn_npcs     (triệu hồi đủ 6 NPC Đồng minh quanh bạn)
-   * /scriptevent naruto:ryo_add 1000          (cộng Ryo mua sắm Shop Tenten/Ichiraku)
-   * /scriptevent naruto:quest_complete        (hoàn tất nhiệm vụ đang nhận)
-   * /scriptevent naruto:exam_start chunin     (chunin hoặc jonin, bỏ qua điều kiện XP/phí)
-   * /scriptevent naruto:zetsu_spawn 4         (triệu hồi đợt White Zetsu 1–8)
-   * /scriptevent naruto:phase6_unlock         (mở khóa trọn bộ Giai đoạn 6)
+   * /scriptevent naruto:akatsuki_spawn pain      (pain/konan/itachi/kisame/deidara/sasori/hidan/kakuzu/zetsu/obito/random/all)
+   * /scriptevent naruto:akatsuki_phase 3         (chuyển ngay boss gần nhất sang phase 1, 2 hoặc 3)
+   * /scriptevent naruto:akatsuki_kill_all        (dọn sạch toàn bộ boss Akatsuki trong chiều không gian)
+   * /scriptevent naruto:akatsuki_reset           (reset tiến độ hạ gục Akatsuki, Nhẫn & Boss Kills)
+   * /scriptevent naruto:phase7_spawn_npcs        (triệu hồi đủ 6 NPC Đồng minh Làng Lá)
+   * /scriptevent naruto:ryo_add 1000             (cộng Ryo thử Shop Tenten & Ichiraku)
+   * /scriptevent naruto:phase6_unlock            (mở khóa trọn bộ Giai đoạn 6)

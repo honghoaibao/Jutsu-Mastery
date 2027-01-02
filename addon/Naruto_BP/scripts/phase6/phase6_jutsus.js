@@ -292,8 +292,8 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
             const targets = findFrontTargets(player, 5 * radiusMult, 3);
             spawnSlashArc(dim, "naruto:shockwave_ring", player.location, dir, 2.4, 0.5, 1.1, 8);
             for (const t of targets) {
-                t.applyKnockback(0, 0, 0, 0.75);
-                t.applyDamage(scaleDmg(11), { cause: "entityAttack", damagingEntity: player });
+                try { t.applyKnockback({ x: 0, z: 0 }, 0.75); } catch { /* ignore */ }
+                try { t.applyDamage(scaleDmg(11), { cause: "entityAttack", damagingEntity: player }); } catch { /* ignore */ }
                 spawnRing(dim, "naruto:shockwave_ring", t.location, 1.8, 8, 0.25);
             }
             playDimSoundSafe(dim, "random.explode", player.location, { volume: 0.7, pitch: 1.35 });
@@ -305,8 +305,8 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
             const blastCenter = { x: player.location.x + dir.x * 5, y: player.location.y + 1, z: player.location.z + dir.z * 5 };
             spawnHelixBeam(dim, "naruto:wind_slash", head, dir, 12 * radiusMult, 0.8, 1.1, "naruto:shockwave_ring");
             for (const t of targets) {
-                t.applyDamage(scaleDmg(24), { cause: "entityExplosion", damagingEntity: player });
-                t.applyKnockback(dir.x, dir.z, 2.8, 0.5);
+                try { t.applyDamage(scaleDmg(24), { cause: "entityExplosion", damagingEntity: player }); } catch { /* ignore */ }
+                try { t.applyKnockback({ x: dir.x * 2.8, z: dir.z * 2.8 }, 0.5); } catch { /* ignore */ }
                 if (t.typeId === "minecraft:player") {
                     const shp = getPlayerSusanooHp(t);
                     if (shp > 0) {
@@ -347,9 +347,11 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
             spawnRing(dim, "naruto:genjutsu_mist", focus, 3.2, 14, 0.8);
             for (const t of targets) {
                 const dur = t.typeId === "minecraft:player" ? 50 : 100;
-                t.addEffect("blindness", dur, { amplifier: 0 });
-                t.addEffect("darkness", dur, { amplifier: 0 });
-                t.addEffect("confusion", dur, { amplifier: 0 });
+                try {
+                    t.addEffect("blindness", dur, { amplifier: 0 });
+                    t.addEffect("darkness", dur, { amplifier: 0 });
+                    t.addEffect("nausea", dur, { amplifier: 0 });
+                } catch { /* ignore */ }
                 spawnPillar(dim, "naruto:genjutsu_mist", t.location, 2.4, 5, 0.6);
             }
             playDimSoundSafe(dim, "mob.endermen.stare", player.location, { volume: 0.7, pitch: 0.75 });
@@ -371,7 +373,7 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
             const hp = player.getComponent("health");
             if (hp) hp.setCurrentValue(Math.min(hp.effectiveMax, hp.currentValue + heal));
             spawnPillar(dim, "naruto:chakra_aura", player.location, 2.2, 6, 0.55);
-            safeParticle(dim, "minecraft:villager_happy", { x: player.location.x, y: player.location.y + 1.2, z: player.location.z });
+            spawnParticleSafe(dim, "minecraft:villager_happy", { x: player.location.x, y: player.location.y + 1.2, z: player.location.z });
             playSoundSafe(player, "random.orb", { volume: 0.75, pitch: 1.55 });
             player.sendMessage(`§a[Chưởng Tiên Thuật] §fHồi phục §a+${heal} HP§f!`);
             break;
@@ -412,8 +414,8 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
                 const dx = t.location.x - player.location.x;
                 const dz = t.location.z - player.location.z;
                 const len = Math.max(0.1, Math.hypot(dx, dz));
-                t.applyKnockback(dx / len, dz / len, 3.2, 0.55);
-                t.applyDamage(scaleDmg(16), { cause: "magic", damagingEntity: player });
+                try { t.applyKnockback({ x: (dx / len) * 3.2, z: (dz / len) * 3.2 }, 0.55); } catch { /* ignore */ }
+                try { t.applyDamage(scaleDmg(16), { cause: "magic", damagingEntity: player }); } catch { /* ignore */ }
             }
             spawnRing(dim, "naruto:shockwave_ring", player.location, 3.2, 14, 0.8);
             spawnRing(dim, "naruto:shockwave_ring", player.location, 6.2, 18, 0.5);
@@ -430,8 +432,8 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
                 const dx = player.location.x - t.location.x;
                 const dz = player.location.z - t.location.z;
                 const len = Math.max(0.1, Math.hypot(dx, dz));
-                t.applyKnockback(dx / len, dz / len, 2.2, 0.25);
-                t.applyDamage(scaleDmg(8), { cause: "magic", damagingEntity: player });
+                try { t.applyKnockback({ x: (dx / len) * 2.2, z: (dz / len) * 2.2 }, 0.25); } catch { /* ignore */ }
+                try { t.applyDamage(scaleDmg(8), { cause: "magic", damagingEntity: player }); } catch { /* ignore */ }
                 spawnRing(dim, "naruto:shockwave_ring", t.location, 1.8, 8, 0.6);
             }
             playDimSoundSafe(dim, "mob.endermen.portal", player.location, { volume: 0.85, pitch: 0.85 });
@@ -520,8 +522,8 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
             spawnSlashArc(dim, "naruto:shockwave_ring", player.location, dir, 3.0, 0.0, 1.15, 10);
             spawnRing(dim, "naruto:earth_dust", impactLoc, 3.0, 12, 0.3);
             for (const t of targets) {
-                t.applyDamage(scaleDmg(15), { cause: "entityAttack", damagingEntity: player });
-                t.applyKnockback(dir.x, dir.z, 2.5, 0.45);
+                try { t.applyDamage(scaleDmg(15), { cause: "entityAttack", damagingEntity: player }); } catch { /* ignore */ }
+                try { t.applyKnockback({ x: dir.x * 2.5, z: dir.z * 2.5 }, 0.45); } catch { /* ignore */ }
             }
             playDimSoundSafe(dim, "random.explode", impactLoc, { volume: 0.85, pitch: 0.75 });
             player.sendMessage(`§6[Bội Hóa Quyền] §fĐánh văng ${targets.length} mục tiêu!`);
@@ -531,9 +533,11 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
             const targets = findFrontTargets(player, 9, 4.5);
             spawnRing(dim, "naruto:genjutsu_mist", { x: head.x + dir.x * 4.5, y: player.location.y + 1, z: head.z + dir.z * 4.5 }, 3.5, 14, 0.9);
             for (const t of targets) {
-                t.addEffect("confusion", 80, { amplifier: 1 });
-                t.addEffect("weakness", 80, { amplifier: 1 });
-                t.applyDamage(scaleDmg(5), { cause: "magic", damagingEntity: player });
+                try {
+                    t.addEffect("nausea", 80, { amplifier: 1 });
+                    t.addEffect("weakness", 80, { amplifier: 1 });
+                    t.applyDamage(scaleDmg(5), { cause: "magic", damagingEntity: player });
+                } catch { /* ignore */ }
                 spawnPillar(dim, "naruto:genjutsu_mist", t.location, 2.0, 4, 0.45);
             }
             playDimSoundSafe(dim, "beacon.power", player.location, { volume: 0.7, pitch: 1.65 });
@@ -545,8 +549,10 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
             let drained = 0;
             spawnHelixBeam(dim, "naruto:genjutsu_mist", head, dir, 9, 0.45, 1.1);
             for (const t of targets) {
-                t.applyDamage(scaleDmg(9), { cause: "magic", damagingEntity: player });
-                t.addEffect("poison", 80, { amplifier: 0 });
+                try {
+                    t.applyDamage(scaleDmg(9), { cause: "magic", damagingEntity: player });
+                    t.addEffect("poison", 80, { amplifier: 0 });
+                } catch { /* ignore */ }
                 spawnRing(dim, "naruto:genjutsu_mist", t.location, 1.6, 8, 0.85);
                 drained += 12;
             }
@@ -556,12 +562,12 @@ export function executePhase6Jutsu(player, jutsuId, currentTick = system.current
             break;
         }
         case "naruto:fang_over_fang": {
-            player.applyKnockback(dir.x, dir.z, 1.9, 0.2);
+            try { player.applyKnockback({ x: dir.x * 1.9, z: dir.z * 1.9 }, 0.2); } catch { /* ignore */ }
             const targets = findFrontTargets(player, 7, 3);
             spawnHelixBeam(dim, "naruto:wind_slash", player.location, dir, 7.5, 0.65, 0.85);
             spawnRing(dim, "naruto:shockwave_ring", player.location, 2.6, 10, 0.65);
             for (const t of targets) {
-                t.applyDamage(scaleDmg(14), { cause: "entityAttack", damagingEntity: player });
+                try { t.applyDamage(scaleDmg(14), { cause: "entityAttack", damagingEntity: player }); } catch { /* ignore */ }
             }
             playDimSoundSafe(dim, "item.trident.riptide_2", player.location, { volume: 0.85, pitch: 1.35 });
             player.sendMessage(`§7[Nha Thông Nha] §fLao xoáy trúng ${targets.length} mục tiêu!`);

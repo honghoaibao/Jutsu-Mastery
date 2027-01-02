@@ -20,7 +20,7 @@ export function CommandsSchemaView() {
       <div>
         <h1 className="text-2xl font-bold text-slate-50">Lệnh Test &amp; Kiểm chuẩn Bedrock 26.10</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Các lệnh <span className="font-mono text-slate-200">/scriptevent</span> dành cho Operator để kiểm thử nhanh mọi hệ thống Giai đoạn 6 &amp; 7 trong thế giới Minecraft Bedrock 26.10.
+          Các lệnh <span className="font-mono text-slate-200">/scriptevent</span> dành cho Operator để kiểm thử nhanh mọi hệ thống Giai đoạn 6, 7 &amp; 8 trong thế giới Minecraft Bedrock 26.10.
         </p>
       </div>
 

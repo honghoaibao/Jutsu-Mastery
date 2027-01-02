@@ -160,9 +160,9 @@ const sourceEntries = [
   ...rpNestedEntries,
 ];
 
-const VERSION = '1.11.0';
-const PREV_VERSION = '1.10.0';
-const PHASE_NUMBER = 7;
+const VERSION = '1.12.0';
+const PREV_VERSION = '1.11.0';
+const PHASE_NUMBER = 8;
 const VER_TAG = VERSION.replace(/\./g, '_');
 
 const mcaddonName = `naruto_shippuden_bedrock_26_10_v${VER_TAG}.mcaddon`;
@@ -240,6 +240,16 @@ const CURATED_FILES = [
   'HUONG_DAN_CAI_DAT.txt',
   'Naruto_BP/manifest.json',
   'Naruto_RP/manifest.json',
+  // Phase 8 — 10 Akatsuki Bosses (3 Phase), Rings & DNA Drops
+  'Naruto_BP/scripts/phase8/phase8_data.js',
+  'Naruto_BP/scripts/phase8/phase8_system.js',
+  'Naruto_BP/entities/akatsuki_pain.json',
+  'Naruto_BP/entities/akatsuki_itachi.json',
+  'Naruto_BP/entities/akatsuki_obito.json',
+  'Naruto_BP/loot_tables/entities/akatsuki_pain.json',
+  'Naruto_BP/loot_tables/entities/akatsuki_itachi.json',
+  'Naruto_RP/entity/akatsuki_pain.entity.json',
+  'Naruto_RP/entity/akatsuki_itachi.entity.json',
   // Phase 7 — NPCs, White Zetsu, Spawn, Loot & Scripts
   'Naruto_BP/scripts/phase7/phase7_data.js',
   'Naruto_BP/scripts/phase7/phase7_system.js',

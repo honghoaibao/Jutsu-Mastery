@@ -143,7 +143,167 @@ function makeCanvas(size = PNG_SIZE) {
       }
     }
   };
-  return { buf, px, rect, fillShaded, paintHair, paintClothFolds, ditherStripe };
+  let clipRect = null;
+  const pxClipped = (x, y, hex, a = 255) => {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    if (clipRect) {
+      if (xi < clipRect.x || yi < clipRect.y || xi >= clipRect.x + clipRect.w || yi >= clipRect.y + clipRect.h) return;
+    }
+    px(xi, yi, hex, a);
+  };
+  const withClip = (r, fn) => {
+    const prev = clipRect;
+    clipRect = { x: r.x, y: r.y, w: r.w, h: r.h };
+    try { fn(r); } finally { clipRect = prev; }
+  };
+  // Organic curved-strand hair fill with soft arched anime crown sheen (zero rigid barcode stripes!)
+  const paintOrganicHair = (x, y, w, h, baseHex, opts = {}) => {
+    const { topLight = 0.14, botDark = -0.18, sheenY = 0.30, drift = 1.4, seed = 11, alphaMask = null } = opts;
+    for (let dy = 0; dy < h; dy++) {
+      const ny = h > 1 ? dy / (h - 1) : 0.5;
+      for (let dx = 0; dx < w; dx++) {
+        if (alphaMask && !alphaMask(dx, dy, w, h)) continue;
+        const nx = w > 1 ? dx / (w - 1) : 0.5;
+        const wave = Math.sin(ny * Math.PI * 1.1 + nx * 1.6 + seed * 0.7) * drift;
+        const strandCoord = dx + wave;
+        const s1 = Math.sin(strandCoord * 0.85 + seed);
+        const s2 = Math.sin(strandCoord * 2.1 + ny * 2.4 + seed * 1.3) * 0.35;
+        const strand = s1 * 0.65 + s2;
+        const crownArc = sheenY + Math.cos((nx - 0.5) * Math.PI) * -0.07;
+        const sheenDist = Math.abs(ny - crownArc);
+        const sheen = Math.max(0, 1 - sheenDist / 0.17);
+        let amt = (1 - ny) * topLight + ny * botDark;
+        amt += strand * 0.10;
+        amt += sheen * sheen * (0.20 + Math.max(0, s1) * 0.12);
+        if (ny > 0.82) amt -= (ny - 0.82) * 0.45;
+        pxClipped(x + dx, y + dy, shadeHex(baseHex, amt));
+      }
+    }
+  };
+  // Tapered anime hair spike/lock painter on alpha-cutout card face (zero boxy corners!)
+  const paintHairSpike = (f, baseHex, shape = 'sweep_left', seed = 1) => {
+    withClip(f, (r) => {
+      const w = r.w;
+      const h = r.h;
+      const hi = shadeHex(baseHex, 0.24);
+      const lo = shadeHex(baseHex, -0.22);
+      const rim = shadeHex(baseHex, -0.32);
+      for (let dy = 0; dy < h; dy++) {
+        const ny = h > 1 ? dy / (h - 1) : 0; // 0 = top, 1 = bottom
+        for (let dx = 0; dx < w; dx++) {
+          const nx = w > 1 ? dx / (w - 1) : 0; // 0 = left, 1 = right
+          let inside = false;
+          let tipDist = 1;
+          let ridge = 0.5;
+          if (shape === 'kakashi_sweep') {
+            // Sweeps from bottom-left base (rooted near headband/crown) arching UP-RIGHT to razor-sharp tip
+            // (On ns north face: x=0 is +X viewer's left, x=1 is -X viewer's right = Kakashi's left eye!)
+            const t = 1 - ny; // 0 = base (bottom), 1 = tip (top)
+            const centerX = 0.26 + Math.pow(t, 1.15) * 0.62 + Math.sin(t * Math.PI) * -0.06;
+            const halfW = (1 - Math.pow(t, 1.35)) * 0.34 + 0.01;
+            const dist = Math.abs(nx - centerX);
+            if (t >= 0 && t <= 0.99 && dist <= halfW) {
+              inside = true;
+              tipDist = (halfW - dist) / Math.max(0.01, halfW);
+              ridge = Math.sin((nx - centerX) * 14 + t * 5 + seed);
+            }
+          } else if (shape === 'kakashi_sweep_wide') {
+            // Fuller dual-tuft crest sweeping cleanly toward -X (viewer's right)
+            const t = 1 - ny;
+            const c1 = 0.22 + Math.pow(t, 1.1) * 0.68;
+            const hw1 = (1 - Math.pow(t, 1.3)) * 0.28 + 0.01;
+            const t2 = (t - 0.05) / 0.72;
+            const c2 = 0.38 + Math.pow(Math.max(0, t2), 1.15) * 0.42;
+            const hw2 = t2 >= 0 && t2 <= 1 ? (1 - Math.pow(t2, 1.35)) * 0.24 : -1;
+            const d1 = Math.abs(nx - c1);
+            const d2 = Math.abs(nx - c2);
+            if (d1 <= hw1 || d2 <= hw2) {
+              inside = true;
+              tipDist = Math.max(
+                d1 <= hw1 ? (hw1 - d1) / Math.max(0.01, hw1) : 0,
+                d2 <= hw2 ? (hw2 - d2) / Math.max(0.01, hw2) : 0
+              );
+              ridge = Math.sin((nx - c1) * 16 + t * 4 + seed);
+            }
+          } else if (shape === 'kakashi_back') {
+            // Side-profile ew card: x=0 is BACK (z1), x=1 is FRONT (z0) — sweeps UP and BACK!
+            const t = 1 - ny;
+            const c1 = 0.64 - Math.pow(t, 1.15) * 0.56;
+            const hw1 = (1 - Math.pow(t, 1.3)) * 0.31 + 0.01;
+            const t2 = (t - 0.08) / 0.70;
+            const c2 = 0.42 - Math.pow(Math.max(0, t2), 1.2) * 0.38;
+            const hw2 = t2 >= 0 && t2 <= 1 ? (1 - Math.pow(t2, 1.4)) * 0.22 : -1;
+            const d1 = Math.abs(nx - c1);
+            const d2 = Math.abs(nx - c2);
+            if (d1 <= hw1 || d2 <= hw2) {
+              inside = true;
+              tipDist = Math.max(
+                d1 <= hw1 ? (hw1 - d1) / Math.max(0.01, hw1) : 0,
+                d2 <= hw2 ? (hw2 - d2) / Math.max(0.01, hw2) : 0
+              );
+              ridge = Math.sin((nx - c1) * 16 + t * 6 + seed);
+            }
+          } else if (shape === 'kakashi_nape') {
+            // Jagged hanging downward wisps at back of neck (ns card)
+            const t = ny; // 0 = top (root), 1 = bottom (tips)
+            const s1 = Math.abs(nx - (0.20 + t * 0.05)) <= (1 - Math.pow(t, 1.35)) * 0.20;
+            const s2 = Math.abs(nx - (0.50 - t * 0.03)) <= (1 - Math.pow(t * 0.92, 1.25)) * 0.23;
+            const s3 = Math.abs(nx - (0.80 - t * 0.05)) <= (1 - Math.pow(t * 1.05, 1.35)) * 0.19;
+            if (s1 || s2 || s3) {
+              inside = true;
+              tipDist = 0.65 - t * 0.35;
+              ridge = Math.sin(nx * 18 + t * 4 + seed);
+            }
+          } else if (shape === 'sakura_crown') {
+            // Soft rounded cherry-blossom hair dome curve emerging smoothly above red headband
+            const dxC = (nx - 0.5) / 0.50;
+            const dyC = (ny - 1.0) / 0.92;
+            if (dxC * dxC + dyC * dyC <= 1.0) {
+              inside = true;
+              tipDist = Math.max(0, 1.0 - Math.sqrt(dxC * dxC + dyC * dyC));
+              ridge = Math.sin((nx - 0.5) * 14 + ny * 3 + seed);
+            }
+          } else if (shape === 'sakura_lock') {
+            // Graceful chin-length kunoichi cheek lock tapering softly & curling slightly forward/inward at tip!
+            // (ew card: x=1 is FRONT z0, x=0 is BACK z1)
+            const t = ny; // 0 = top (temple), 1 = bottom (chin tip)
+            const centerX = 0.64 - Math.sin(t * Math.PI * 0.85) * 0.10 + Math.pow(t, 2.2) * 0.16;
+            const halfW = (1 - Math.pow(t, 1.6)) * 0.30 + (t < 0.2 ? 0.06 : 0);
+            const dist = Math.abs(nx - centerX);
+            if (t >= 0 && t <= 0.97 && dist <= halfW) {
+              inside = true;
+              tipDist = (halfW - dist) / Math.max(0.01, halfW);
+              ridge = Math.sin((nx - centerX) * 16 + t * 5 + seed);
+            }
+          } else if (shape === 'sakura_back') {
+            // Soft bouncy layered bob curl with gentle outward-tapered lower points (3 soft petals)
+            const t = ny;
+            const p1 = Math.abs(nx - (0.18 - t * 0.06)) <= (1 - Math.pow(t * 0.96, 1.55)) * 0.22;
+            const p2 = Math.abs(nx - (0.50 + Math.sin(t * 2.5) * 0.02)) <= (1 - Math.pow(t * 0.90, 1.45)) * 0.26;
+            const p3 = Math.abs(nx - (0.82 + t * 0.06)) <= (1 - Math.pow(t * 0.96, 1.55)) * 0.22;
+            if (p1 || p2 || p3) {
+              inside = true;
+              tipDist = 0.68 - t * 0.35;
+              ridge = Math.sin(nx * 14 + ny * 3 + seed);
+            }
+          }
+          if (!inside) continue;
+          let col = baseHex;
+          const sheenBand = shape.startsWith('sakura')
+            ? Math.max(0, 1 - Math.abs(ny - 0.36) / 0.20)
+            : Math.max(0, 1 - Math.abs(ny - 0.44) / 0.22);
+          let amt = (1 - ny) * 0.14 - ny * 0.12 + ridge * 0.09 + sheenBand * 0.16;
+          if (tipDist < 0.20) col = rim;
+          else if (amt > 0.16) col = hi;
+          else if (amt < -0.14) col = lo;
+          else col = shadeHex(baseHex, amt);
+          pxClipped(r.x + dx, r.y + dy, col);
+        }
+      }
+    });
+  };
+  return { buf, px, pxClipped, withClip, rect, fillShaded, paintHair, paintOrganicHair, paintHairSpike, paintClothFolds, ditherStripe };
 }
 
 // Compute exact Minecraft Box-UV rectangles in UV_SIZE units
@@ -188,6 +348,26 @@ class UVPacker {
       }
     }
     throw new Error(`UVPacker overflow for box ${boxW}x${boxH}x${boxD} (footprint ${bw}x${bh})`);
+  }
+  allocRect(rw, rh) {
+    for (let y = 0; y <= UV_SIZE - rh; y++) {
+      for (let x = 0; x <= UV_SIZE - rw; x++) {
+        const cand = { x, y, w: rw + 1, h: rh + 1 };
+        let ok = true;
+        for (const r of this.used) {
+          if (this.overlaps(cand, r)) {
+            ok = false;
+            x = r.x + r.w - 1;
+            break;
+          }
+        }
+        if (ok) {
+          this.used.push({ x, y, w: Math.min(rw + 1, UV_SIZE - x), h: Math.min(rh + 1, UV_SIZE - y) });
+          return [x, y];
+        }
+      }
+    }
+    throw new Error(`UVPacker overflow for rect ${rw}x${rh}`);
   }
 }
 
@@ -281,6 +461,58 @@ function createEntityBuilder(id, geoIdentifier) {
       paintBox(uv, uvW, uvH, uvD, opts.color, opts, customPainter);
     }
     return { uv, rects: boxRects(uv[0], uv[1], uvW, uvH, uvD) };
+  };
+
+  // Standard Minecraft outer `hat` layer at [32, 0] (transparent outside painted locks -> zero z-fighting!)
+  const addHatLayer = (inflate = 0.45, painter = null) => {
+    const bone = bones.get('head');
+    const uv = [32, 0];
+    const rects = boxRects(uv[0], uv[1], 8, 8, 8);
+    bone.cubes.push({
+      origin: [-4, 24, -4],
+      size: [8, 8, 8],
+      inflate,
+      uv,
+    });
+    const faceCanvas = {};
+    for (const [face, r] of Object.entries(rects)) {
+      faceCanvas[face] = { x: r.u * SCALE, y: r.v * SCALE, w: r.w * SCALE, h: r.h * SCALE };
+    }
+    if (painter) painter(c, faceCanvas);
+  };
+
+  // Thin watertight Per-Face UV alpha-cutout slab (thickness 0.08 avoids RenderDragon z-fighting & culling)
+  const addAlphaCard = (boneName, origin, plane, w, h, opts = {}, painter = null) => {
+    const bone = bones.get(boneName);
+    if (!bone) throw new Error(`Unknown bone: ${boneName}`);
+    const uvW = Math.max(4, Math.ceil(w * 2));
+    const uvH = Math.max(4, Math.ceil(h * 2));
+    const [u, v] = packer.allocRect(uvW, uvH);
+    const faceRect = { x: u * SCALE, y: v * SCALE, w: uvW * SCALE, h: uvH * SCALE };
+    const uvObj =
+      plane === 'ew'
+        ? {
+            east: { uv: [u, v], uv_size: [uvW, uvH] },
+            west: { uv: [u, v], uv_size: [uvW, uvH] },
+          }
+        : {
+            north: { uv: [u, v], uv_size: [uvW, uvH] },
+            south: { uv: [u, v], uv_size: [uvW, uvH] },
+          };
+    const CARD_T = 0.08;
+    const slabOrigin =
+      plane === 'ew'
+        ? [+(origin[0] - CARD_T / 2).toFixed(4), origin[1], origin[2]]
+        : [origin[0], origin[1], +(origin[2] - CARD_T / 2).toFixed(4)];
+    const size = plane === 'ew' ? [CARD_T, h, w] : [w, h, CARD_T];
+    bone.cubes.push({
+      origin: slabOrigin,
+      size,
+      uv: uvObj,
+      ...(opts.pivot ? { pivot: opts.pivot } : {}),
+      ...(opts.rotation ? { rotation: opts.rotation } : {}),
+    });
+    if (painter) painter(c, faceRect);
   };
 
   // Standard 6 humanoid core cubes placed at classic Minecraft UVs (0..64, 0..64)
@@ -514,7 +746,7 @@ function createEntityBuilder(id, geoIdentifier) {
     console.log(`Built ${id}: ${bones.size} bones, ${cubeCount} cubes -> ${path.relative(ROOT, geoPath)} + ${PNG_SIZE}x${PNG_SIZE} PNG`);
   };
 
-  return { c, addBox, addBaseHumanoid, drawKonohaBand, finish };
+  return { c, addBox, addHatLayer, addAlphaCard, addBaseHumanoid, drawKonohaBand, finish };
 }
 
 // =========================================================================
@@ -1076,22 +1308,78 @@ function createEntityBuilder(id, geoIdentifier) {
     cv.px(x + 7, y + 2, '#94A3B8');
   });
 
-  // === CLEAN 360° KAKASHI SILVER SPIKY HAIR (Zero floating mini-tips, zero earmuff slabs, zero visor bangs!) ===
-  // Unified crown cap hugging top of skull and slanted headband cleanly
-  b.addBox('head', [-4.16, 30.55, -4.05], [8, 2, 8], { exactSize: [8.32, 1.95, 8.20], color: '#B8C5D6', isHair: true, smoothHair: true, topLight: 0.14, botDark: -0.1 });
-  // 5 crisp asymmetric spikes sweeping up & toward his covered LEFT eye (-X, rz < 0)
-  b.addBox('head', [-0.6, 31.6, -2.8], [2, 5, 4], { exactSize: [2.2, 4.8, 3.8], color: '#DCE4EE', isHair: true, smoothHair: true, topLight: 0.18, botDark: -0.14, pivot: [0.5, 31.9, -0.9], rotation: [-16, 0, -20] });
-  b.addBox('head', [-2.5, 31.4, -2.5], [2, 4, 3], { exactSize: [2.1, 4.3, 3.5], color: '#CFD9E5', isHair: true, smoothHair: true, topLight: 0.16, botDark: -0.14, pivot: [-1.45, 31.7, -0.75], rotation: [-13, 0, -34] });
-  b.addBox('head', [-3.85, 30.9, -2.0], [2, 3, 3], { exactSize: [1.85, 3.1, 3.1], color: '#BFCBDA', isHair: true, smoothHair: true, topLight: 0.14, botDark: -0.14, pivot: [-2.9, 31.2, -0.45], rotation: [-10, 0, -45] });
-  b.addBox('head', [1.2, 31.5, -2.7], [2, 4, 3], { exactSize: [2.0, 3.8, 3.4], color: '#E0E7F0', isHair: true, smoothHair: true, topLight: 0.18, botDark: -0.12, pivot: [2.2, 31.8, -1.0], rotation: [-16, 0, -10] });
-  b.addBox('head', [2.6, 31.0, -2.3], [2, 3, 3], { exactSize: [1.7, 2.8, 2.9], color: '#C7D2DF', isHair: true, smoothHair: true, topLight: 0.14, botDark: -0.12, pivot: [3.4, 31.3, -0.85], rotation: [-14, 0, 8] });
-  // 3 clean full-width back hair cascades covering rear headband seamlessly from ear to ear
-  b.addBox('head', [-1.95, 26.2, 3.35], [4, 6, 1], { exactSize: [3.9, 5.6, 1.05], color: '#B4C1D1', isHair: true, smoothHair: true, pivot: [0, 31.7, 3.8], rotation: [9, 0, 0] });
-  b.addBox('head', [-4.22, 26.6, 3.22], [3, 5, 1], { exactSize: [2.9, 5.0, 1.00], color: '#A9B6C7', isHair: true, smoothHair: true, pivot: [-2.75, 31.5, 3.7], rotation: [8, 0, 8] });
-  b.addBox('head', [1.32, 26.6, 3.22], [3, 5, 1], { exactSize: [2.9, 5.0, 1.00], color: '#A9B6C7', isHair: true, smoothHair: true, pivot: [2.75, 31.5, 3.7], rotation: [8, 0, -8] });
-  // Slim clean sideburns tucked neatly right behind cheeks (above mask, zero boxy bulge!)
-  b.addBox('head', [3.92, 26.75, -3.75], [1, 2, 2], { exactSize: [0.28, 2.30, 1.5], color: '#C5D0DD', isHair: true, smoothHair: true });
-  b.addBox('head', [-4.20, 26.75, -3.55], [1, 2, 2], { exactSize: [0.28, 2.00, 1.5], color: '#BFCBDA', isHair: true, smoothHair: true });
+  // === NATURAL ANIME KAKASHI ANTI-GRAVITY SILVER SPIKY HAIR (Zero stacked Lego bricks, zero stiff rear boards!) ===
+  // 1. Clean inflated outer hat layer hugging top & back skull behind the slanted headband (transparent elsewhere -> zero z-fighting!)
+  b.addHatLayer(0.42, (cv, fc) => {
+    const H = '#C7D2DF';
+    // Crown top with arched anime sheen
+    cv.paintOrganicHair(fc.up.x, fc.up.y, fc.up.w, fc.up.h, '#DCE4EE', { sheenY: 0.45, drift: 1.5, seed: 71 });
+    // Back skull with jagged tapered nape wisps
+    cv.paintOrganicHair(fc.south.x, fc.south.y, fc.south.w, 12, '#B6C3D4', {
+      sheenY: 0.25,
+      drift: 1.2,
+      seed: 72,
+      alphaMask: (dx, dy, w, h) => {
+        if (dy < 8) return true;
+        const notch = Math.round(Math.sin(dx * 1.15) * 1.6 + Math.cos(dx * 0.6) * 1.0);
+        return dy < 10 + notch;
+      },
+    });
+    // Left & right upper skull sides with sleek tapered temple wisps (never bulky earmuffs!)
+    for (const side of [fc.east, fc.west]) {
+      const isEast = side === fc.east; // east = +X viewer's left (exposed eye side)
+      cv.paintOrganicHair(side.x, side.y, side.w, 11, '#BFCBDA', {
+        sheenY: 0.28,
+        drift: 1.1,
+        seed: isEast ? 73 : 74,
+        alphaMask: (dx, dy, w, h) => {
+          const frontDist = isEast ? w - 1 - dx : dx; // 0 = front temple
+          if (dy < 4) return true;
+          if (frontDist < 4) return dy < 8 + (frontDist === 0 ? 1 : 0);
+          return dy < 9 + Math.round(Math.sin(dx * 1.2) * 1.2);
+        },
+      });
+    }
+    // Delicate wispy hairline tucked right along top edge above the slanted headband (matches -20° slant!)
+    cv.paintOrganicHair(fc.north.x, fc.north.y, fc.north.w, 6, H, {
+      sheenY: 0.35,
+      drift: 1.0,
+      seed: 75,
+      alphaMask: (dx, dy) => {
+        // Headband slopes DOWN from left (+X, dx=0) to right (-X, dx=15)
+        const maxH = Math.round(1.5 + (dx / 15) * 3.0);
+        return dy < maxH;
+      },
+    });
+  });
+
+  // 2. Iconic asymmetric sweeping Kakashi spikes (crossed ns + ew alpha-cutout cards -> razor-sharp 360° silhouette!)
+  // Main tall anti-gravity crest sweeping UP & toward his covered LEFT eye (-X = viewer's right!)
+  b.addAlphaCard('head', [-5.0, 31.0, -1.6], 'ns', 9.6, 6.8, { pivot: [-0.2, 31.8, -1.6], rotation: [-10, 0, -6] }, (cv, f) => {
+    cv.paintHairSpike(f, '#E2E8F0', 'kakashi_sweep_wide', 81);
+  });
+  // Secondary front-angled spike fanning further left (-X) for classic Copy Ninja silhouette
+  b.addAlphaCard('head', [-5.8, 30.8, -0.3], 'ns', 8.8, 5.8, { pivot: [-1.2, 31.6, -0.3], rotation: [-14, 14, -14] }, (cv, f) => {
+    cv.paintHairSpike(f, '#CBD5E1', 'kakashi_sweep', 82);
+  });
+  // Third rear-upper crown spike adding crisp layered volume from front & back
+  b.addAlphaCard('head', [-4.6, 31.0, 1.5], 'ns', 8.6, 5.9, { pivot: [-0.3, 31.7, 1.5], rotation: [16, -8, -8] }, (cv, f) => {
+    cv.paintHairSpike(f, '#D5DDE8', 'kakashi_sweep_wide', 83);
+  });
+  // Side-profile sweeping spikes (ew cards -> awesome spiky anti-gravity sweep in 3/4 & side views!)
+  b.addAlphaCard('head', [0.0, 31.0, -3.5], 'ew', 8.8, 6.4, { pivot: [0.0, 31.8, 0.8], rotation: [0, 0, -14] }, (cv, f) => {
+    cv.paintHairSpike(f, '#DCE4EE', 'kakashi_back', 84);
+  });
+  b.addAlphaCard('head', [-2.2, 30.8, -3.0], 'ew', 8.0, 5.4, { pivot: [-2.2, 31.5, 0.9], rotation: [0, -18, -22] }, (cv, f) => {
+    cv.paintHairSpike(f, '#C5D0DC', 'kakashi_back', 85);
+  });
+  b.addAlphaCard('head', [2.1, 30.8, -3.0], 'ew', 7.4, 4.9, { pivot: [2.1, 31.5, 0.6], rotation: [0, 16, 12] }, (cv, f) => {
+    cv.paintHairSpike(f, '#CBD5E1', 'kakashi_back', 86);
+  });
+  // Soft tapered rear nape wisps draping cleanly over the back headband (zero flat rectangular boards!)
+  b.addAlphaCard('head', [-4.3, 25.4, 4.35], 'ns', 8.6, 5.4, { pivot: [0, 30.6, 4.2], rotation: [10, 0, 0] }, (cv, f) => {
+    cv.paintHairSpike(f, '#B4C1D1', 'kakashi_nape', 87);
+  });
 
   // High padded Jonin flak vest collar hugging neck smoothly
   b.addBox('body', [-4.4, 22.8, 1.7], [9, 3, 1], { exactSize: [8.8, 2.8, 0.9], color: '#3B6653', noise: 0, pivot: [0, 23, 2.1], rotation: [-6, 0, 0] });
@@ -1327,12 +1615,69 @@ function createEntityBuilder(id, geoIdentifier) {
     },
   });
 
-  // === CANON SHIPPUDEN SAKURA SHORT BOUNCY PINK BOB + 3D RED HEADBAND ===
-  // Rounded cherry-blossom crown mass emerging above headband
-  b.addBox('head', [-3.75, 31.1, -3.75], [8, 1, 8], { exactSize: [7.5, 1.2, 7.5], color: '#F7A6C7', isHair: true, smoothHair: true, topLight: 0.12, botDark: -0.06 });
-  // Sleek 3D crimson-red Konoha headband pushed up above bangs + protruding silver metal plate
-  b.addBox('head', [-4.12, 29.75, -4.12], [8, 1, 8], { exactSize: [8.24, 1.35, 8.24], color: '#D62839', noise: 0, topLight: 0.1, botDark: -0.1 });
-  b.addBox('head', [-2.05, 29.68, -4.28], [4, 2, 1], { exactSize: [4.1, 1.48, 0.24], color: '#E2E8F0', noise: 0 }, (cv, f) => {
+  // === CANON SHIPPUDEN SAKURA SOFT BOUNCY CHERRY-BLOSSOM BOB + SLEEK RED HEADBAND ===
+  // 1. Lush rounded pink hat shell with organic anime sheen & swept temple bangs exposing Byakugo seal!
+  b.addHatLayer(0.45, (cv, fc) => {
+    const H = '#F497BC';
+    // Crown top with soft sakura-pink arched sheen halo
+    cv.paintOrganicHair(fc.up.x, fc.up.y, fc.up.w, fc.up.h, '#F9A8CB', { sheenY: 0.42, drift: 1.5, seed: 91 });
+    // Rounded bouncy back bob curving cleanly down with soft outward-layered tips
+    cv.paintOrganicHair(fc.south.x, fc.south.y, fc.south.w, 13, '#EC7FAB', {
+      sheenY: 0.28,
+      drift: 1.2,
+      seed: 92,
+      alphaMask: (dx, dy) => {
+        if (dy < 10) return true;
+        return dy < 11 + Math.round(Math.sin(dx * 0.95) * 1.4);
+      },
+    });
+    // Smooth side bob curving gracefully downward along cheeks & temples
+    for (const side of [fc.east, fc.west]) {
+      const isEast = side === fc.east;
+      cv.paintOrganicHair(side.x, side.y, side.w, 14, H, {
+        sheenY: 0.30,
+        drift: 1.1,
+        seed: isEast ? 93 : 94,
+        alphaMask: (dx, dy, w) => {
+          const frontDist = isEast ? w - 1 - dx : dx;
+          if (dy < 9) return true;
+          if (frontDist < 4) return dy < 13 - Math.floor(frontDist * 0.25); // gentle chin-length cheek lock
+          return dy < 11 + Math.round(Math.sin(dx * 0.8) * 1.2);
+        },
+      });
+    }
+    // Swept diagonal bangs parting outward to proudly frame forehead & violet Byakugo diamond!
+    cv.paintOrganicHair(fc.north.x, fc.north.y, fc.north.w, 11, H, {
+      sheenY: 0.32,
+      drift: 0.9,
+      seed: 95,
+      alphaMask: (dx, dy) => {
+        if (dy < 3) return true;
+        // Center forehead opening (exposes Byakugo diamond cleanly)
+        if (dx >= 4 && dx <= 11) return false;
+        // Soft curved side wisps sweeping past outer brows
+        if (dx === 3 || dx === 12) return dy < 5;
+        if (dx === 2 || dx === 13) return dy < 7;
+        if (dx === 1 || dx === 14) return dy < 10;
+        return dy < 11;
+      },
+    });
+  });
+
+  // 2. Soft rounded cherry-blossom top-crown volume curves (eliminates flat bottle-cap head!)
+  b.addAlphaCard('head', [-4.3, 31.0, -1.0], 'ns', 8.6, 2.7, { pivot: [0, 31.2, -1.0], rotation: [12, 0, 0] }, (cv, f) => {
+    cv.paintHairSpike(f, '#F9A8CB', 'sakura_crown', 96);
+  });
+  b.addAlphaCard('head', [-4.3, 31.0, 1.4], 'ns', 8.6, 2.4, { pivot: [0, 31.2, 1.4], rotation: [-10, 0, 0] }, (cv, f) => {
+    cv.paintHairSpike(f, '#F497BC', 'sakura_crown', 101);
+  });
+  b.addAlphaCard('head', [0.0, 31.0, -4.1], 'ew', 8.2, 2.6, { pivot: [0, 31.2, 0.0], rotation: [0, 0, 0] }, (cv, f) => {
+    cv.paintHairSpike(f, '#F7A1C5', 'sakura_crown', 97);
+  });
+
+  // 3. Sleek 3D crimson-red Konoha headband nestled slightly lower so lush pink hair crowns cleanly above it
+  b.addBox('head', [-4.24, 29.40, -4.24], [8, 1, 8], { exactSize: [8.48, 1.08, 8.48], color: '#D62839', noise: 0, topLight: 0.1, botDark: -0.1 });
+  b.addBox('head', [-2.05, 29.26, -4.44], [4, 2, 1], { exactSize: [4.1, 1.36, 0.24], color: '#E2E8F0', noise: 0 }, (cv, f) => {
     cv.fillShaded(f.north.x, f.north.y, f.north.w, f.north.h, '#E2E8F0', { noise: 0, topLight: 0.16, botDark: -0.14, edgeDark: -0.12 });
     cv.rect(f.north.x + 1, f.north.y, Math.max(2, f.north.w - 2), 1, '#F8FAFC');
     const cx = Math.floor(f.north.x + f.north.w / 2);
@@ -1341,17 +1686,24 @@ function createEntityBuilder(id, geoIdentifier) {
     cv.px(cx - 1, cy, '#334155');
     cv.px(cx + 1, cy, '#334155');
   });
-  // Soft outward-flicking chin-length cheek locks (NOT stiff vertical sticks!)
-  b.addBox('head', [-4.22, 24.3, -3.7], [1, 6, 2], { exactSize: [0.65, 6.0, 2.3], color: '#F497BC', isHair: true, smoothHair: true, pivot: [-3.9, 30.0, -2.6], rotation: [0, 0, 5] });
-  b.addBox('head', [3.57, 24.3, -3.7], [1, 6, 2], { exactSize: [0.65, 6.0, 2.3], color: '#F497BC', isHair: true, smoothHair: true, pivot: [3.9, 30.0, -2.6], rotation: [0, 0, -5] });
-  // Layered short bouncy back bob with gentle outward-flipped lower tips (Haruno crest stays 100% open!)
-  b.addBox('head', [-4.1, 25.0, 3.25], [8, 5, 1], { exactSize: [8.2, 5.2, 0.9], color: '#EF81AD', isHair: true, smoothHair: true });
-  b.addBox('head', [-3.85, 23.7, 3.38], [8, 2, 1], { exactSize: [7.7, 1.8, 0.7], color: '#E46B9D', isHair: true, smoothHair: true, pivot: [0, 25.4, 3.68], rotation: [6, 0, 0] });
 
-  // Tied crimson-red headband knot & graceful trailing ribbons anchored outside back bob
-  b.addBox('head', [-0.65, 29.7, 4.05], [1, 1, 1], { exactSize: [1.3, 1.15, 0.55], color: '#B91C2C', noise: 0 });
-  b.addBox('head', [-1.25, 26.2, 4.2], [1, 4, 1], { exactSize: [0.9, 4.2, 0.35], color: '#D62839', noise: 0, pivot: [-0.8, 30.1, 4.25], rotation: [14, 0, -14] });
-  b.addBox('head', [0.35, 25.8, 4.2], [1, 5, 1], { exactSize: [0.9, 4.8, 0.35], color: '#B01E2E', noise: 0, pivot: [0.8, 30.1, 4.25], rotation: [16, 0, 12] });
+  // 4. Delicate face-hugging curved cheek locks (ew alpha cards, zero stiff floating pink sticks!)
+  b.addAlphaCard('head', [-4.45, 23.6, -4.35], 'ew', 3.4, 6.4, { pivot: [-4.4, 29.6, -2.6], rotation: [0, 8, 6] }, (cv, f) => {
+    cv.paintHairSpike(f, '#F497BC', 'sakura_lock', 98);
+  });
+  b.addAlphaCard('head', [4.45, 23.6, -4.35], 'ew', 3.4, 6.4, { pivot: [4.4, 29.6, -2.6], rotation: [0, -8, -6] }, (cv, f) => {
+    cv.paintHairSpike(f, '#F497BC', 'sakura_lock', 99);
+  });
+
+  // 5. Soft bouncy layered back bob curls with gentle outward-flipped ends (Haruno crest stays 100% open!)
+  b.addAlphaCard('head', [-4.5, 23.3, 4.35], 'ns', 9.0, 6.2, { pivot: [0, 29.4, 4.25], rotation: [12, 0, 0] }, (cv, f) => {
+    cv.paintHairSpike(f, '#EC7FAB', 'sakura_back', 100);
+  });
+
+  // 6. Tied crimson-red headband knot & graceful trailing ribbons draped outside the soft bob
+  b.addBox('head', [-0.65, 29.6, 4.20], [1, 1, 1], { exactSize: [1.3, 1.10, 0.55], color: '#B91C2C', noise: 0 });
+  b.addBox('head', [-1.25, 25.8, 4.45], [1, 4, 1], { exactSize: [0.85, 4.2, 0.30], color: '#D62839', noise: 0, pivot: [-0.8, 29.9, 4.45], rotation: [18, 0, -14] });
+  b.addBox('head', [0.35, 25.4, 4.45], [1, 5, 1], { exactSize: [0.85, 4.8, 0.30], color: '#B01E2E', noise: 0, pivot: [0.8, 29.9, 4.45], rotation: [20, 0, 14] });
 
   // Sleek low crimson high-collar rim (white zipper notch visible at center front!)
   b.addBox('body', [-3.7, 23.0, -2.25], [7, 1, 5], { exactSize: [7.4, 1.35, 4.5], color: '#B91C36', noise: 0 }, (cv, f) => {

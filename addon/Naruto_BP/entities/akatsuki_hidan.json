@@ -1,0 +1,133 @@
+{
+  "format_version": "1.26.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "naruto:akatsuki_hidan",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "naruto:phase_2": {
+        "minecraft:attack": {
+          "damage": 15
+        },
+        "minecraft:movement": {
+          "value": 0.34
+        }
+      },
+      "naruto:phase_3": {
+        "minecraft:attack": {
+          "damage": 18
+        },
+        "minecraft:movement": {
+          "value": 0.36
+        },
+        "minecraft:scale": {
+          "value": 1.09
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "akatsuki",
+          "boss",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 420,
+        "max": 420
+      },
+      "minecraft:boss": {
+        "should_darken_sky": false,
+        "hud_range": 48,
+        "name": "Hidan — Akatsuki"
+      },
+      "minecraft:scale": {
+        "value": 1.04
+      },
+      "minecraft:collision_box": {
+        "width": 0.7,
+        "height": 1.95
+      },
+      "minecraft:movement": {
+        "value": 0.3
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_water": false
+      },
+      "minecraft:jump.static": {},
+      "minecraft:physics": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:pushable_by_entity": {
+        "is_pushable": true
+      },
+      "minecraft:knockback_resistance": {
+        "value": 0.65
+      },
+      "minecraft:fire_immune": false,
+      "minecraft:attack": {
+        "damage": 12
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/akatsuki_hidan.json"
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 45 : 0"
+      },
+      "minecraft:behavior.melee_attack": {
+        "priority": 2,
+        "speed_multiplier": 1.18,
+        "track_target": true
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 3,
+        "within_radius": 32,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            "max_dist": 32
+          }
+        ]
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 5,
+        "speed_multiplier": 0.85
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 6,
+        "look_distance": 16
+      }
+    },
+    "events": {
+      "naruto:enter_phase2": {
+        "add": {
+          "component_groups": [
+            "naruto:phase_2"
+          ]
+        }
+      },
+      "naruto:enter_phase3": {
+        "remove": {
+          "component_groups": [
+            "naruto:phase_2"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "naruto:phase_3"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { PLAYER_DP, WORLD_DP } from "../config/constants.js";
-import { consumeChakra, markCombatActivity } from "../chakra.js";
+import { consumeChakra, markCombatActivity, restoreChakra } from "../chakra.js";
 import {
     getClanCooldownMultiplier,
     getClanMaxClones
@@ -1025,9 +1025,13 @@ export function castEquippedJutsu(player, currentTick = system.currentTick) {
     }
 
     if (jutsuDef.kind === "phase6") {
-        const res = executePhase6Jutsu(player, jutsuDef.id, currentTick);
-        if (res.consumed) {
-            setJutsuCooldown(player, jutsuDef, currentTick);
+        try {
+            const res = executePhase6Jutsu(player, jutsuDef.id, currentTick);
+            if (res?.consumed) {
+                setJutsuCooldown(player, jutsuDef, currentTick);
+            }
+        } catch {
+            player.sendMessage(`§c[Nhẫn Thuật] §fKhông thể thi triển §e${jutsuDef.name}§f lúc này.`);
         }
         return;
     }
@@ -1037,10 +1041,18 @@ export function castEquippedJutsu(player, currentTick = system.currentTick) {
         return;
     }
 
-    const ok = executeJutsu(player, jutsuDef, currentTick);
+    let ok = false;
+    try {
+        ok = Boolean(executeJutsu(player, jutsuDef, currentTick));
+    } catch {
+        ok = false;
+        player.sendMessage(`§c[Nhẫn Thuật] §fLỗi khi thi triển §e${jutsuDef.name}§f, đã hoàn Chakra.`);
+    }
     if (ok) {
         setJutsuCooldown(player, jutsuDef, currentTick);
         player.sendMessage(`§b[Nhẫn Thuật] §fĐã thi triển §e${jutsuDef.name}§f!`);
+    } else {
+        restoreChakra(player, jutsuDef.cost);
     }
 }
 

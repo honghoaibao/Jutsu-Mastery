@@ -90,6 +90,16 @@ entity.naruto:npc_ramen.name=Chủ Quán Ichiraku
 entity.naruto:npc_sensei.name=Sư Phụ Kakashi
 entity.naruto:npc_medic.name=Y Nhẫn Sakura
 entity.naruto:white_zetsu.name=White Zetsu
+entity.naruto:akatsuki_pain.name=Pain (Thiên Đạo)
+entity.naruto:akatsuki_konan.name=Konan
+entity.naruto:akatsuki_itachi.name=Itachi Uchiha
+entity.naruto:akatsuki_kisame.name=Kisame Hoshigaki
+entity.naruto:akatsuki_deidara.name=Deidara
+entity.naruto:akatsuki_sasori.name=Sasori (Xích Sa)
+entity.naruto:akatsuki_hidan.name=Hidan
+entity.naruto:akatsuki_kakuzu.name=Kakuzu
+entity.naruto:akatsuki_zetsu.name=Zetsu (Hắc & Bạch)
+entity.naruto:akatsuki_obito.name=Obito Uchiha (Tobi)
 
 naruto.jutsu.fireball_jutsu=Hào Hỏa Cầu
 naruto.jutsu.phoenix_flower=Phượng Tiên Hỏa

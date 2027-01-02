@@ -13,15 +13,16 @@ import {
 } from '../data/phase6Logic';
 import { RANK_NAMES } from '../data/jutsusCatalog';
 import { Phase7SimPanel } from './Phase7SimPanel';
+import { Phase8SimPanel } from './Phase8SimPanel';
 
-type SimTab = 'phase7' | 'susanoo' | 'eyes' | 'edo' | 'gates';
+type SimTab = 'phase8' | 'phase7' | 'susanoo' | 'eyes' | 'edo' | 'gates';
 
 interface SimulatorViewProps {
   onOpenEntity?: (entityId: string) => void;
 }
 
 export function SimulatorView({ onOpenEntity }: SimulatorViewProps) {
-  const [tab, setTab] = useState<SimTab>('phase7');
+  const [tab, setTab] = useState<SimTab>('phase8');
 
   // Susanoo state
   const [variant, setVariant] = useState<SusanooVariantId>('itachi');
@@ -96,14 +97,15 @@ export function SimulatorView({ onOpenEntity }: SimulatorViewProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-50">Mô phỏng Cơ chế (Giai đoạn 6 &amp; 7)</h1>
+        <h1 className="text-2xl font-bold text-slate-50">Mô phỏng Cơ chế (Giai đoạn 6, 7 &amp; 8)</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Chạy trực tiếp công thức từ add-on: Shop Ryo, Nhiệm vụ, Kỳ thi, White Zetsu, Susanoo, Sharingan, Edo Tensei và Bát Môn.
+          Chạy trực tiếp công thức từ add-on: 10 Boss Akatsuki 3 Phase, Shop Ryo, Nhiệm vụ, Kỳ thi, White Zetsu, Susanoo, Sharingan, Edo Tensei và Bát Môn.
         </p>
       </div>
 
       <div role="tablist" aria-label="Chọn hệ thống mô phỏng" className="inline-flex flex-wrap gap-1 p-1 bg-[#131922] border border-[#1F2937] rounded-lg">
         {[
+          { id: 'phase8', label: 'GĐ 8: Akatsuki' },
           { id: 'phase7', label: 'GĐ 7: NPC & Shop' },
           { id: 'susanoo', label: 'Susanoo' },
           { id: 'eyes', label: 'Sharingan & Mắt' },
@@ -127,6 +129,7 @@ export function SimulatorView({ onOpenEntity }: SimulatorViewProps) {
         ))}
       </div>
 
+      {tab === 'phase8' && <Phase8SimPanel onOpenEntity={onOpenEntity} />}
       {tab === 'phase7' && <Phase7SimPanel onOpenEntity={onOpenEntity} />}
 
       {tab === 'susanoo' && (

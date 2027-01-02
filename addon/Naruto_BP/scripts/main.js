@@ -79,67 +79,83 @@ import {
     spawnWhiteZetsuWave,
     startNinjaExam
 } from "./phase7/phase7_system.js";
+import {
+    AKATSUKI_BOSSES
+} from "./phase8/phase8_data.js";
+import {
+    forceCastNearestAkatsukiJutsu,
+    forceSetNearestAkatsukiPhase,
+    processPhase8Tick,
+    registerPhase8Hooks,
+    spawnAkatsukiBoss,
+    spawnAllAkatsukiBosses
+} from "./phase8/phase8_system.js";
 import { addRyo } from "./currency.js";
 
 function tryCastEquippedJutsu(player) {
     castEquippedJutsu(player, system.currentTick);
 }
 
+const lastCoreItemUseTick = new Map();
+
+function runCoreItemUseDeduped(player, itemId, handler) {
+    if (!player?.isValid || player.typeId !== "minecraft:player") {
+        return;
+    }
+    const tick = system.currentTick;
+    const key = `${player.id}:${itemId}`;
+    if (lastCoreItemUseTick.get(key) === tick) {
+        return;
+    }
+    lastCoreItemUseTick.set(key, tick);
+    system.run(() => {
+        if (!player?.isValid) return;
+        ensurePlayerProfile(player);
+        handler(player);
+    });
+}
+
+function handleCoreItemUseById(player, typeId) {
+    if (typeId === "naruto:ninja_scroll") {
+        runCoreItemUseDeduped(player, typeId, (p) => openNinjaScrollMenu(p));
+    } else if (typeId === "naruto:jutsu_caster") {
+        runCoreItemUseDeduped(player, typeId, (p) => {
+            if (p.isSneaking) {
+                cycleQuickSlot(p);
+            } else {
+                tryCastEquippedJutsu(p);
+            }
+        });
+    } else if (typeId === "naruto:chakra_focus") {
+        runCoreItemUseDeduped(player, typeId, (p) => tryActivateChakraFocus(p, system.currentTick));
+    } else if (typeId === "naruto:clan_reroll_scroll") {
+        runCoreItemUseDeduped(player, typeId, (p) => openClanSelectionMenu(p, false));
+    }
+}
+
 system.beforeEvents.startup.subscribe((event) => {
     registerEquipmentComponents(event.itemComponentRegistry);
     event.itemComponentRegistry.registerCustomComponent("naruto:ninja_scroll_use", {
         onUse(ev) {
-            const source = ev.source;
-            if (source?.typeId !== "minecraft:player") {
-                return;
-            }
-            system.run(() => {
-                ensurePlayerProfile(source);
-                openNinjaScrollMenu(source);
-            });
+            handleCoreItemUseById(ev.source, "naruto:ninja_scroll");
         }
     });
 
     event.itemComponentRegistry.registerCustomComponent("naruto:jutsu_caster_use", {
         onUse(ev) {
-            const source = ev.source;
-            if (source?.typeId !== "minecraft:player") {
-                return;
-            }
-            system.run(() => {
-                ensurePlayerProfile(source);
-                if (source.isSneaking) {
-                    cycleQuickSlot(source);
-                } else {
-                    tryCastEquippedJutsu(source);
-                }
-            });
+            handleCoreItemUseById(ev.source, "naruto:jutsu_caster");
         }
     });
 
     event.itemComponentRegistry.registerCustomComponent("naruto:chakra_focus_use", {
         onUse(ev) {
-            const source = ev.source;
-            if (source?.typeId !== "minecraft:player") {
-                return;
-            }
-            system.run(() => {
-                ensurePlayerProfile(source);
-                tryActivateChakraFocus(source, system.currentTick);
-            });
+            handleCoreItemUseById(ev.source, "naruto:chakra_focus");
         }
     });
 
     event.itemComponentRegistry.registerCustomComponent("naruto:clan_reroll_scroll_use", {
         onUse(ev) {
-            const source = ev.source;
-            if (source?.typeId !== "minecraft:player") {
-                return;
-            }
-            system.run(() => {
-                ensurePlayerProfile(source);
-                openClanSelectionMenu(source, false);
-            });
+            handleCoreItemUseById(ev.source, "naruto:clan_reroll_scroll");
         }
     });
 });
@@ -149,14 +165,35 @@ world.afterEvents.worldLoad.subscribe(() => {
         ensureWorldDefaults();
         resetSidebarCache();
         ensureHudSidebar();
-        registerClanHooks();
-        registerEquipmentHooks();
-        registerJutsuHooks();
-        registerBloodlineHooks();
-        registerSusanooHooks();
-        registerEdoHooks();
-        registerPhase7Hooks();
-        registerChakraSprintCleanup();system.runInterval(()=>{const t=system.currentTick;for(const p of world.getAllPlayers()){processChakraSprintToggleTick(p,t);}},2);
+        const safeHook = (label, fn) => {
+            try {
+                fn();
+            } catch (err) {
+                console.warn(`[Naruto] Hook error (${label}):`, err);
+            }
+        };
+        safeHook("clan", registerClanHooks);
+        safeHook("equipment", registerEquipmentHooks);
+        safeHook("jutsu", registerJutsuHooks);
+        safeHook("bloodline", registerBloodlineHooks);
+        safeHook("susanoo", registerSusanooHooks);
+        safeHook("edo", registerEdoHooks);
+        safeHook("phase7", registerPhase7Hooks);
+        safeHook("phase8", registerPhase8Hooks);
+        safeHook("chakra_sprint", registerChakraSprintCleanup);
+        // Fallback itemUse listener (deduplicated with custom component onUse)
+        safeHook("item_use_fallback", () => {
+            world.afterEvents.itemUse.subscribe((ev) => {
+                const itemId = ev.itemStack?.typeId;
+                if (itemId) handleCoreItemUseById(ev.source, itemId);
+            });
+        });
+        system.runInterval(() => {
+            const t = system.currentTick;
+            for (const p of world.getAllPlayers()) {
+                processChakraSprintToggleTick(p, t);
+            }
+        }, 2);
 
         for (const player of world.getAllPlayers()) {
             ensurePlayerProfile(player);
@@ -166,6 +203,9 @@ world.afterEvents.worldLoad.subscribe(() => {
         const initializedPlayers = new Set();
         world.afterEvents.playerLeave.subscribe((ev) => {
             initializedPlayers.delete(ev.playerId);
+            for (const k of lastCoreItemUseTick.keys()) {
+                if (k.startsWith(`${ev.playerId}:`)) lastCoreItemUseTick.delete(k);
+            }
         });
         const ensureProfileOnce = (player) => {
             if (!initializedPlayers.has(player.id)) {
@@ -207,6 +247,7 @@ world.afterEvents.worldLoad.subscribe(() => {
             processAburameParasitesTick();
             processEdoTick(currentTick);
             processPhase7Tick(currentTick);
+            processPhase8Tick(currentTick);
         }, 20);
     });
 });
@@ -499,6 +540,84 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
             const count = Math.max(1, Math.min(8, parseInt(String(ev.message ?? "3"), 10) || 3));
             const ids = spawnWhiteZetsuWave(source.dimension, source.location, count, 0);
             source.sendMessage(`§a[Admin] §fĐã triệu hồi §e${ids.length} White Zetsu§f quanh bạn.`);
+        });
+        return;
+    }
+
+    if (ev.id === "naruto:akatsuki_spawn") {
+        system.run(() => {
+            if (!isPlayerAdmin(source)) return;
+            const arg = String(ev.message ?? "pain").trim().toLowerCase();
+            if (arg === "all") {
+                spawnAllAkatsukiBosses(source);
+                return;
+            }
+            const pick = arg === "random"
+                ? AKATSUKI_BOSSES[Math.floor(Math.random() * AKATSUKI_BOSSES.length)].id
+                : arg;
+            const dir = source.getViewDirection();
+            const pos = {
+                x: source.location.x + dir.x * 6,
+                y: source.location.y,
+                z: source.location.z + dir.z * 6
+            };
+            const ent = spawnAkatsukiBoss(source.dimension, pos, pick);
+            source.sendMessage(
+                ent
+                    ? `§4[Admin] §fĐã triệu hồi Boss Akatsuki: §e${pick}§f.`
+                    : `§c[Admin] §fMã boss không hợp lệ. Chọn: ${AKATSUKI_BOSSES.map((b) => b.id).join(", ")}, random hoặc all.`
+            );
+        });
+        return;
+    }
+
+    if (ev.id === "naruto:akatsuki_phase") {
+        system.run(() => {
+            if (!isPlayerAdmin(source)) return;
+            const pNum = parseInt(String(ev.message ?? "2"), 10) || 2;
+            const res = forceSetNearestAkatsukiPhase(source, pNum);
+            source.sendMessage(
+                res.ok
+                    ? `§4[Admin] §fĐã chuyển §e${res.name} §fsang Phase ${res.phase}.`
+                    : `§c[Admin] §f${res.reason}`
+            );
+        });
+        return;
+    }
+
+    if (ev.id === "naruto:akatsuki_cast") {
+        system.run(() => {
+            if (!isPlayerAdmin(source)) return;
+            const slot = Math.max(1, Math.min(3, parseInt(String(ev.message ?? "1"), 10) || 1));
+            const res = forceCastNearestAkatsukiJutsu(source, slot);
+            source.sendMessage(
+                res.ok
+                    ? `§4[Admin] §f${res.name} đang thi triển chiêu #${res.slot}: §e${res.jutsuName}§f!`
+                    : `§c[Admin] §f${res.reason}`
+            );
+        });
+        return;
+    }
+
+    if (ev.id === "naruto:akatsuki_kill_all") {
+        system.run(() => {
+            if (!isPlayerAdmin(source)) return;
+            const list = source.dimension.getEntities({ families: ["akatsuki"] });
+            for (const ent of list) {
+                try { ent.remove(); } catch { /* ignore */ }
+            }
+            source.sendMessage(`§a[Admin] §fĐã dọn sạch §e${list.length} §fBoss Akatsuki trong chiều không gian này.`);
+        });
+        return;
+    }
+
+    if (ev.id === "naruto:akatsuki_reset") {
+        system.run(() => {
+            if (!isPlayerAdmin(source)) return;
+            source.setDynamicProperty(PLAYER_DP.AKATSUKI_DEFEATED, "[]");
+            source.setDynamicProperty(PLAYER_DP.AKATSUKI_RINGS, "[]");
+            source.setDynamicProperty(PLAYER_DP.BOSS_KILLS, 0);
+            source.sendMessage("§e[Admin] §fĐã reset tiến độ hạ gục Boss Akatsuki, Nhẫn & số Boss Kills.");
         });
     }
 });

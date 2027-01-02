@@ -92,15 +92,20 @@ export const ROADMAP_PHASES = [
   { num: 4, title: 'Quặng, Vũ khí, Thất Kiếm, Nhẫn Akatsuki & Giáp', status: 'done' as const },
   { num: 5, title: 'Engine Jutsu, 5 Nguyên tố & 26 chiêu cơ bản (+Combat v1.9)', status: 'done' as const },
   { num: 6, title: 'Huyết Kế, Susanoo 4 cấp/4 biến thể, Edo Tensei, Tiên Nhân & Bát Môn', status: 'done' as const },
-  { num: 7, title: '6 NPC Đồng minh, Shop Ryo, Nhiệm vụ, Kỳ thi & White Zetsu', status: 'current' as const },
-  { num: 8, title: '10 Boss Akatsuki (3 Phase) & Drop DNA', status: 'next' as const },
-  { num: 9, title: '9 Vĩ Thú (Bijuu) & Jinchuriki 3 cấp', status: 'planned' as const },
+  { num: 7, title: '6 NPC Đồng minh, Shop Ryo, Nhiệm vụ, Kỳ thi & White Zetsu', status: 'done' as const },
+  { num: 8, title: '10 Boss Akatsuki (3 Phase) & Drop DNA', status: 'current' as const },
+  { num: 9, title: '9 Vĩ Thú (Bijuu) & Jinchuriki 3 cấp', status: 'next' as const },
   { num: 10, title: 'Môi trường sinh động & 8 Thiên tai tự nhiên', status: 'planned' as const },
   { num: 11, title: 'Tích hợp công trình .mcstructure có sẵn', status: 'planned' as const },
   { num: 12, title: 'Model 3D nâng cao, Âm thanh & Đóng gói phát hành', status: 'planned' as const },
 ];
 
 export const TEST_COMMANDS = [
+  { cmd: '/scriptevent naruto:akatsuki_spawn pain', desc: 'Triệu hồi Boss Akatsuki cụ thể (pain / konan / itachi / kisame / deidara / sasori / hidan / kakuzu / zetsu / obito), hoặc all / random.' },
+  { cmd: '/scriptevent naruto:akatsuki_phase 3', desc: 'Ép Boss Akatsuki gần nhất (trong 24 ô) chuyển ngay sang Phase 1, 2 hoặc 3 để thử tuyệt kỹ & VFX.' },
+  { cmd: '/scriptevent naruto:akatsuki_cast 3', desc: 'Ép Boss Akatsuki gần nhất thi triển ngay Nhẫn thuật ô 1, 2 hoặc 3 (kèm cảnh báo tụ ấn nếu có).' },
+  { cmd: '/scriptevent naruto:akatsuki_kill_all', desc: 'Dọn sạch toàn bộ Boss Akatsuki đang hoạt động trong chiều không gian hiện tại.' },
+  { cmd: '/scriptevent naruto:akatsuki_reset', desc: 'Đặt lại tiến độ hạ gục 10 Boss Akatsuki (AKATSUKI_DEFEATED) về 0/10.' },
   { cmd: '/scriptevent naruto:phase7_spawn_npcs', desc: 'Triệu hồi đủ 6 NPC đồng minh Làng Lá (Tsunade, Tenten, Chủ Quán Ichiraku, Kakashi, Giám khảo, Sakura) quanh vị trí hiện tại.' },
   { cmd: '/scriptevent naruto:ryo_add 1000', desc: 'Cộng thêm 1.000 Ryo để thử nghiệm nhanh Shop vũ khí Tenten và Ichiraku Ramen.' },
   { cmd: '/scriptevent naruto:quest_complete', desc: 'Hoàn thành ngay nhiệm vụ Rank D–S đang nhận để kiểm thử thưởng Ryo/EXP.' },
@@ -118,12 +123,12 @@ export const TEST_COMMANDS = [
 ];
 
 export const SCHEMA_CHECKS = [
-  { rule: 'min_engine_version', value: '[1, 26, 10]', ok: true, note: 'Cả BP và RP manifest đều khóa chuẩn Bedrock 26.10 (v1.11.0)' },
-  { rule: '@minecraft/server', value: '2.6.0', ok: true, note: 'Đã kiểm chứng trên 33 tệp script ES module' },
-  { rule: '@minecraft/server-ui', value: '2.0.0', ok: true, note: 'Tất cả Form UI Giai đoạn 6 & 7 (NPC/Shop/Nhiệm vụ/Kỳ thi) dùng ActionFormData' },
-  { rule: 'Cấm minecraft:pushable', value: '0 vi phạm', ok: true, note: 'edo_ninja, 6 NPC & white_zetsu dùng pushable_by_block & pushable_by_entity' },
+  { rule: 'min_engine_version', value: '[1, 26, 10]', ok: true, note: 'Cả BP và RP manifest đều khóa chuẩn Bedrock 26.10 (v1.12.0)' },
+  { rule: '@minecraft/server', value: '2.6.0', ok: true, note: 'Đã kiểm chứng trên 35 tệp script ES module' },
+  { rule: '@minecraft/server-ui', value: '2.0.0', ok: true, note: 'Tất cả Form UI Giai đoạn 6, 7 & 8 (Đấu Trường Akatsuki / NPC / Shop / Kỳ thi) dùng ActionFormData' },
+  { rule: 'Cấm minecraft:pushable', value: '0 vi phạm', ok: true, note: 'edo_ninja, 6 NPC, white_zetsu & 10 Boss Akatsuki đều dùng pushable_by_block & pushable_by_entity' },
   { rule: 'Cấm entity.isValid() / isOp()', value: '0 vi phạm', ok: true, note: 'Toàn bộ script dùng property entity.isValid, không gọi player.isOp()' },
   { rule: 'Cấm ESSL_300 & Shader lỗi', value: '0 vi phạm', ok: true, note: 'Particle & client entity dùng format 1.10.0 chuẩn Render Dragon' },
-  { rule: 'Kiểm tra JSON toàn gói', value: '244 / 244 hợp lệ', ok: true, note: '0 lỗi cú pháp JSON trong BP & RP' },
-  { rule: 'Kiểm tra đường dẫn import JS', value: '161 / 161 khớp', ok: true, note: '0 import đứt gãy sau khi đóng gói' },
+  { rule: 'Kiểm tra JSON toàn gói', value: '294 / 294 hợp lệ', ok: true, note: '0 lỗi cú pháp JSON trong BP & RP' },
+  { rule: 'Kiểm tra đường dẫn import JS', value: '175 / 175 khớp', ok: true, note: '0 import đứt gãy sau khi đóng gói' },
 ];

@@ -20,6 +20,7 @@ import { computeMaxChakra } from "./stats.js";
 import { getPlayerSettings, setPlayerSettings } from "./utils/storage.js";
 import { openPhase6HubMenu } from "./phase6/phase6_ui.js";
 import { openPhase7HubMenu } from "./phase7/phase7_system.js";
+import { openAkatsukiHubMenu } from "./phase8/phase8_system.js";
 import { parseJsonSafe } from "./utils/helpers.js";
 import { cleanupClanEffects } from "./clans/clan_passives.js";
 import {
@@ -153,6 +154,7 @@ export async function openNinjaScrollMenu(player) {
         .button("Kho Nhẫn Thuật & Quick Slots (52 chiêu)")
         .button("Huyết Kế, Susanoo, Edo & Bát Môn")
         .button("Làng Lá: NPC, Shop Ryo, Nhiệm Vụ & Kỳ Thi")
+        .button("Đấu Trường Akatsuki (10 Boss & Nhẫn)")
         .button("Hồ Sơ Gia Tộc & Cộng Chỉ Số (SP)")
         .button("Quay / Đổi Gia Tộc & Bách Khoa 12 Tộc")
         .button("Thăng Cấp Ninja (Rank)")
@@ -170,19 +172,21 @@ export async function openNinjaScrollMenu(player) {
     } else if (res.selection === 2) {
         await openPhase7HubMenu(player);
     } else if (res.selection === 3) {
-        await openClanDetailAndStatsMenu(player);
+        await openAkatsukiHubMenu(player);
     } else if (res.selection === 4) {
-        await openClanSelectionMenu(player, false);
+        await openClanDetailAndStatsMenu(player);
     } else if (res.selection === 5) {
+        await openClanSelectionMenu(player, false);
+    } else if (res.selection === 6) {
         const promo = tryPromoteRank(player);
         if (promo.ok) {
             player.sendMessage(`§a[Thăng Cấp] §fChúc mừng bạn đạt rank §e${promo.rank.name} §f(+${promo.spGained} SP)!`);
         } else {
             player.sendMessage(`§c[Thăng Cấp] §f${promo.reason}`);
         }
-    } else if (res.selection === 6) {
-        await openPersonalSettingsMenu(player);
     } else if (res.selection === 7) {
+        await openPersonalSettingsMenu(player);
+    } else if (res.selection === 8) {
         if (!isPlayerAdmin(player)) {
             player.sendMessage("§c[Admin] §fBạn cần quyền Operator (bật trong menu thế giới) hoặc tag 'naruto_admin'.");
             return;

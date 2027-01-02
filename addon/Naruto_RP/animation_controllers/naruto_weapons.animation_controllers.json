@@ -1,1 +1,213 @@
-{"format_version":"1.10.0","animation_controllers":{"controller.animation.naruto_weapon_heavy":{"initial_state":"idle","states":{"idle":{"animations":["idle"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"sneak":"q.is_sneaking"},{"sprint":"q.is_sprinting && q.ground_speed > 0.2"}],"blend_transition":0.08},"sprint":{"animations":["sprint"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"sneak":"q.is_sneaking"},{"idle":"!q.is_sprinting || q.ground_speed <= 0.2"}],"blend_transition":0.1},"sneak":{"animations":["sneak"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"idle":"!q.is_sneaking"}],"blend_transition":0.08},"attack":{"animations":["attack"],"transitions":[{"idle":"v.attack_time <= 0.0 && q.all_animations_finished"}]},"using":{"animations":["use"],"transitions":[{"idle":"!q.is_using_item"}],"blend_transition":0.08}}},"controller.animation.naruto_weapon_kunai":{"initial_state":"idle","states":{"idle":{"animations":["idle"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"sneak":"q.is_sneaking"},{"sprint":"q.is_sprinting && q.ground_speed > 0.2"}],"blend_transition":0.08},"sprint":{"animations":["sprint"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"sneak":"q.is_sneaking"},{"idle":"!q.is_sprinting || q.ground_speed <= 0.2"}],"blend_transition":0.1},"sneak":{"animations":["sneak"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"idle":"!q.is_sneaking"}],"blend_transition":0.08},"attack":{"animations":["attack"],"transitions":[{"idle":"v.attack_time <= 0.0 && q.all_animations_finished"}]},"using":{"animations":["use"],"transitions":[{"idle":"!q.is_using_item"}],"blend_transition":0.08}}},"controller.animation.naruto_weapon_throwable":{"initial_state":"idle","states":{"idle":{"animations":["idle"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"sneak":"q.is_sneaking"},{"sprint":"q.is_sprinting && q.ground_speed > 0.2"}],"blend_transition":0.08},"sprint":{"animations":["sprint"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"sneak":"q.is_sneaking"},{"idle":"!q.is_sprinting || q.ground_speed <= 0.2"}],"blend_transition":0.1},"sneak":{"animations":["sneak"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"idle":"!q.is_sneaking"}],"blend_transition":0.08},"attack":{"animations":["attack"],"transitions":[{"idle":"v.attack_time <= 0.0 && q.all_animations_finished"}]},"using":{"animations":["use"],"transitions":[{"idle":"!q.is_using_item"}],"blend_transition":0.08}}},"controller.animation.naruto_item_prop":{"initial_state":"idle","states":{"idle":{"animations":["idle"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"sneak":"q.is_sneaking"},{"sprint":"q.is_sprinting && q.ground_speed > 0.2"}],"blend_transition":0.08},"sprint":{"animations":["sprint"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"sneak":"q.is_sneaking"},{"idle":"!q.is_sprinting || q.ground_speed <= 0.2"}],"blend_transition":0.1},"sneak":{"animations":["sneak"],"transitions":[{"using":"q.is_using_item"},{"attack":"v.attack_time > 0.0"},{"idle":"!q.is_sneaking"}],"blend_transition":0.08},"attack":{"animations":["attack"],"transitions":[{"idle":"v.attack_time <= 0.0 && q.all_animations_finished"}]},"using":{"animations":["use"],"transitions":[{"idle":"!q.is_using_item"}],"blend_transition":0.08}}}}}
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.naruto_weapon_heavy": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": ["idle"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "sneak": "q.is_sneaking" },
+            { "sprint": "q.is_sprinting && q.ground_speed > 0.18" }
+          ],
+          "blend_transition": 0.08
+        },
+        "sprint": {
+          "animations": ["sprint"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "sneak": "q.is_sneaking" },
+            { "idle": "!q.is_sprinting || q.ground_speed <= 0.12" }
+          ],
+          "blend_transition": 0.1
+        },
+        "sneak": {
+          "animations": ["sneak"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "idle": "!q.is_sneaking" }
+          ],
+          "blend_transition": 0.08
+        },
+        "attack": {
+          "animations": ["attack"],
+          "transitions": [
+            { "using": "q.is_using_item && q.anim_time >= 0.32" },
+            { "sprint": "(v.attack_time <= 0.0 || q.anim_time >= 0.32) && q.is_sprinting && q.ground_speed > 0.18 && q.all_animations_finished" },
+            { "sneak": "(v.attack_time <= 0.0 || q.anim_time >= 0.32) && q.is_sneaking && q.all_animations_finished" },
+            { "idle": "(v.attack_time <= 0.0 && q.all_animations_finished) || q.anim_time >= 0.36" }
+          ],
+          "blend_transition": 0.06
+        },
+        "using": {
+          "animations": ["use"],
+          "transitions": [
+            { "attack": "v.attack_time > 0.0" },
+            { "idle": "!q.is_using_item" }
+          ],
+          "blend_transition": 0.08
+        }
+      }
+    },
+    "controller.animation.naruto_weapon_kunai": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": ["idle"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "sneak": "q.is_sneaking" },
+            { "sprint": "q.is_sprinting && q.ground_speed > 0.18" }
+          ],
+          "blend_transition": 0.08
+        },
+        "sprint": {
+          "animations": ["sprint"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "sneak": "q.is_sneaking" },
+            { "idle": "!q.is_sprinting || q.ground_speed <= 0.12" }
+          ],
+          "blend_transition": 0.1
+        },
+        "sneak": {
+          "animations": ["sneak"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "idle": "!q.is_sneaking" }
+          ],
+          "blend_transition": 0.08
+        },
+        "attack": {
+          "animations": ["attack"],
+          "transitions": [
+            { "using": "q.is_using_item && q.anim_time >= 0.24" },
+            { "sprint": "(v.attack_time <= 0.0 || q.anim_time >= 0.24) && q.is_sprinting && q.ground_speed > 0.18 && q.all_animations_finished" },
+            { "sneak": "(v.attack_time <= 0.0 || q.anim_time >= 0.24) && q.is_sneaking && q.all_animations_finished" },
+            { "idle": "(v.attack_time <= 0.0 && q.all_animations_finished) || q.anim_time >= 0.28" }
+          ],
+          "blend_transition": 0.05
+        },
+        "using": {
+          "animations": ["use"],
+          "transitions": [
+            { "attack": "v.attack_time > 0.0" },
+            { "idle": "!q.is_using_item" }
+          ],
+          "blend_transition": 0.08
+        }
+      }
+    },
+    "controller.animation.naruto_weapon_throwable": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": ["idle"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "sneak": "q.is_sneaking" },
+            { "sprint": "q.is_sprinting && q.ground_speed > 0.18" }
+          ],
+          "blend_transition": 0.08
+        },
+        "sprint": {
+          "animations": ["sprint"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "sneak": "q.is_sneaking" },
+            { "idle": "!q.is_sprinting || q.ground_speed <= 0.12" }
+          ],
+          "blend_transition": 0.1
+        },
+        "sneak": {
+          "animations": ["sneak"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "idle": "!q.is_sneaking" }
+          ],
+          "blend_transition": 0.08
+        },
+        "attack": {
+          "animations": ["attack"],
+          "transitions": [
+            { "using": "q.is_using_item && q.anim_time >= 0.24" },
+            { "sprint": "(v.attack_time <= 0.0 || q.anim_time >= 0.24) && q.is_sprinting && q.ground_speed > 0.18 && q.all_animations_finished" },
+            { "sneak": "(v.attack_time <= 0.0 || q.anim_time >= 0.24) && q.is_sneaking && q.all_animations_finished" },
+            { "idle": "(v.attack_time <= 0.0 && q.all_animations_finished) || q.anim_time >= 0.28" }
+          ],
+          "blend_transition": 0.05
+        },
+        "using": {
+          "animations": ["use"],
+          "transitions": [
+            { "attack": "v.attack_time > 0.0" },
+            { "idle": "!q.is_using_item" }
+          ],
+          "blend_transition": 0.08
+        }
+      }
+    },
+    "controller.animation.naruto_item_prop": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": ["idle"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "sneak": "q.is_sneaking" },
+            { "sprint": "q.is_sprinting && q.ground_speed > 0.18" }
+          ],
+          "blend_transition": 0.08
+        },
+        "sprint": {
+          "animations": ["sprint"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "sneak": "q.is_sneaking" },
+            { "idle": "!q.is_sprinting || q.ground_speed <= 0.12" }
+          ],
+          "blend_transition": 0.1
+        },
+        "sneak": {
+          "animations": ["sneak"],
+          "transitions": [
+            { "using": "q.is_using_item" },
+            { "attack": "v.attack_time > 0.0" },
+            { "idle": "!q.is_sneaking" }
+          ],
+          "blend_transition": 0.08
+        },
+        "attack": {
+          "animations": ["attack"],
+          "transitions": [
+            { "using": "q.is_using_item && q.anim_time >= 0.22" },
+            { "sprint": "(v.attack_time <= 0.0 || q.anim_time >= 0.22) && q.is_sprinting && q.ground_speed > 0.18 && q.all_animations_finished" },
+            { "sneak": "(v.attack_time <= 0.0 || q.anim_time >= 0.22) && q.is_sneaking && q.all_animations_finished" },
+            { "idle": "(v.attack_time <= 0.0 && q.all_animations_finished) || q.anim_time >= 0.26" }
+          ],
+          "blend_transition": 0.05
+        },
+        "using": {
+          "animations": ["use"],
+          "transitions": [
+            { "attack": "v.attack_time > 0.0" },
+            { "idle": "!q.is_using_item" }
+          ],
+          "blend_transition": 0.08
+        }
+      }
+    }
+  }
+}

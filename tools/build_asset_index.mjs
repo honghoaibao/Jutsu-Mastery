@@ -106,7 +106,8 @@ function classifyModelCategory(fileName) {
     fileName.startsWith('npc_') ||
     fileName.startsWith('exam_proctor') ||
     fileName.startsWith('white_zetsu') ||
-    fileName.startsWith('edo_ninja')
+    fileName.startsWith('edo_ninja') ||
+    fileName.startsWith('akatsuki_')
   ) {
     return 'entity';
   }
@@ -300,7 +301,9 @@ for (const file of modelFiles) {
     const u = l.texPath ? texUrlByRelNoExt[l.texPath] : null;
     if (u && !seenTex.has(u)) {
       seenTex.add(u);
-      const itemIconPath = l.customIconPath || `textures/items/${l.shortId}`;
+      const atlasIcon = itemTextureAtlas[`naruto_${l.shortId}`]?.textures;
+      const resolvedAtlasIcon = typeof atlasIcon === 'string' ? atlasIcon : Array.isArray(atlasIcon) ? atlasIcon[0] : null;
+      const itemIconPath = l.customIconPath || resolvedAtlasIcon || `textures/items/${l.shortId}`;
       const iconUrl = texUrlByRelNoExt[itemIconPath] || u;
       attachedTextures.push({
         itemId: l.shortId,
@@ -523,7 +526,9 @@ for (const file of bpEntityFiles) {
       }
     : null;
 
-  const kind = families.includes('naruto_npc') || shortId.startsWith('npc_') || shortId === 'exam_proctor'
+  const kind = families.includes('akatsuki') || shortId.startsWith('akatsuki_')
+    ? 'boss'
+    : families.includes('naruto_npc') || shortId.startsWith('npc_') || shortId === 'exam_proctor'
     ? 'npc'
     : shortId === 'edo_ninja'
     ? 'summon'
@@ -545,7 +550,7 @@ for (const file of bpEntityFiles) {
     id: shortId,
     identifier,
     kind,
-    phase: shortId === 'edo_ninja' ? 6 : 7,
+    phase: kind === 'boss' ? 8 : shortId === 'edo_ninja' ? 6 : 7,
     displayNameVi,
     displayNameEn,
     fileName: path.basename(file),

@@ -97,7 +97,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     ],
   },
   {
-    title: 'Giai đoạn 7',
+    title: 'Giai đoạn 8',
     items: [
       { id: 'simulator', label: 'Mô phỏng cơ chế', breadcrumb: 'Mô phỏng cơ chế', icon: Sliders },
       { id: 'jutsus', label: '52 Nhẫn thuật', breadcrumb: 'Bách khoa Nhẫn thuật', icon: BookOpen },

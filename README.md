@@ -4,12 +4,12 @@
 
 # Naruto Shippuden — Minecraft Bedrock Add-on
 
-**Trải nghiệm thế giới Nhẫn Giả chuẩn Minecraft Bedrock 26.10 với 52 Nhẫn thuật, 12 Gia tộc, Huyết Kế Giới Hạn, Susanoo, Uế Thổ Chuyển Sinh, 6 NPC Làng Lá điêu khắc 3D HD và Hệ thống Nhiệm vụ — Kỳ thi Chunin/Jonin.**
+**Trải nghiệm thế giới Nhẫn Giả chuẩn Minecraft Bedrock 26.10 với 52 Nhẫn thuật, 12 Gia tộc, Huyết Kế Giới Hạn, Susanoo, Uế Thổ Chuyển Sinh, 6 NPC Làng Lá & 10 Boss Akatsuki (3 Phase) điêu khắc 3D HD.**
 
-![Version](https://img.shields.io/badge/version-v1.11.0-E14D2A?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v1.12.0-E14D2A?style=for-the-badge)
 ![Minecraft Bedrock](https://img.shields.io/badge/Minecraft%20Bedrock-26.10-2E7D32?style=for-the-badge)
 ![Script API](https://img.shields.io/badge/%40minecraft%2Fserver-2.6.0-1565C0?style=for-the-badge)
-![Roadmap](https://img.shields.io/badge/L%E1%BB%99%20tr%C3%ACnh-Giai%20%C4%91o%E1%BA%A1n%207%2F12-F59E0B?style=for-the-badge)
+![Roadmap](https://img.shields.io/badge/L%E1%BB%99%20tr%C3%ACnh-Giai%20%C4%91o%E1%BA%A1n%208%2F12-F59E0B?style=for-the-badge)
 
 [Tải bản phát hành](#-tải-xuống--cài-đặt) · [Tính năng](#-tính-năng-nổi-bật) · [Lệnh kiểm thử](#-lệnh-kiểm-thử-nhanh-operator) · [Lộ trình 12 giai đoạn](#-lộ-trình-phát-triển-12-giai-đoạn) · [Dành cho lập trình viên](#-phát-triển--đóng-gói)
 
@@ -17,18 +17,18 @@
 
 ---
 
-## 📊 Tổng quan gói v1.11.0
+## 📊 Tổng quan gói v1.12.0
 
 | Chỉ số | Số lượng | Ghi chú |
 | :--- | :---: | :--- |
 | **Nhẫn thuật (Jutsu)** | `52` | 5 nguyên tố cơ bản, Thể thuật, Huyết kế & thuật Gia tộc |
-| **Vật phẩm (Items)** | `78` | Vũ khí, Thất Kiếm, Nhẫn Akatsuki, Giáp, Ramen & Cuộn bí kíp |
-| **Mô hình 3D (`.geo.json`)** | `31` | Giáp, vũ khí, đạo cụ & 8 rig nhân vật/quái điêu khắc riêng |
-| **Thực thể & NPC** | `8` | 6 NPC Làng Lá, White Zetsu & Edo Ninja (texture HD `256×256`) |
-| **Texture PNG** | `111` | Chuẩn pixel-art kèm skin HD `256×256` (hệ UV `128×128`) |
+| **Vật phẩm (Items)** | `78` | Vũ khí, Thất Kiếm, 10 Nhẫn Akatsuki, Giáp, Ramen & Cuộn bí kíp |
+| **Mô hình 3D (`.geo.json`)** | `41` | Giáp, vũ khí, đạo cụ & 18 rig nhân vật/boss/quái điêu khắc riêng |
+| **Thực thể & NPC** | `18` | 10 Boss Akatsuki, 6 NPC Làng Lá, White Zetsu & Edo Ninja (HD `256×256`) |
+| **Texture PNG** | `121` | Chuẩn pixel-art kèm 18 skin HD `256×256` (hệ UV `128×128`) |
 | **Animation & Controller** | `199` · `16` | Idle, chạy Naruto, combo 14 vũ khí, nhảy/rơi/tiếp đất & 12 idle riêng cho 6 NPC |
-| **Mã nguồn gói** | `33 JS` · `254 JSON` | `161` đường dẫn import hợp lệ · `0` lỗi cú pháp JSON |
-| **Dung lượng `.mcaddon`** | `881 KB` | Đóng gói sạch `Naruto_BP` + `Naruto_RP` ngay tại gốc archive |
+| **Mã nguồn gói** | `35 JS` · `294 JSON` | `175` đường dẫn import hợp lệ · `0` lỗi cú pháp JSON |
+| **Dung lượng `.mcaddon`** | `961 KB` | Đóng gói sạch `Naruto_BP` + `Naruto_RP` ngay tại gốc archive |
 
 ---
 
@@ -48,7 +48,7 @@
 - **Huyết Kế & Cấm Thuật**: Mộc Độn, Băng Độn, Dung Độn, **Susanoo 4 cấp / 4 biến thể** (*Shisui, Itachi, Sasuke, Madara*), **Tiên Nhân Thuật** (*Cóc / Rắn*), **Bát Môn Độn Giáp (0–8)** và **Uế Thổ Chuyển Sinh (Edo Tensei)**.
 - Hỗ trợ nhãn thuật **Sharingan (0–5 cấp) / Mangekyo / EMS / Byakugan / Rinnegan**.
 
-### 4. Làng Lá sống động: 6 NPC, Shop Ryo, Nhiệm vụ & White Zetsu (GĐ 7 — Mới nhất)
+### 4. Làng Lá sống động: 6 NPC, Shop Ryo, Nhiệm vụ & White Zetsu (GĐ 7)
 
 | Thực thể | Định danh | Vai trò & Cơ chế chính |
 | :--- | :--- | :--- |
@@ -61,7 +61,22 @@
 | **White Zetsu** | `naruto:white_zetsu` | Spawn ban đêm Overworld (1–3 con), **phân bào 1 lần** khi `≤40% HP`, rơi Ryo & `dna_sample` (25%), làm vật chứa **Edo Tensei** khi `<30% HP` |
 | **Edo Ninja** | `naruto:edo_ninja` | Triệu hồi từ Edo Tensei, tự hồi `10% HP / 3s`, ngủ đông `15s` khi về `0 HP` |
 
-> Tất cả 8 thực thể đều có **mô hình Bedrock `.geo.json` điêu khắc riêng** (`13–34` khối/mẫu, 7 xương đồng bộ animation) và **skin HD `256×256` PNG**. Riêng **6 NPC đồng minh Làng Lá** được bảo vệ bất tử trước đòn đánh và sở hữu **2 hoạt ảnh nhàn rỗi riêng mỗi nhân vật** (12 clip + 6 animation controller chuyển tiếp mượt mà), gồm cả băng trán chéo & khuôn mặt chuẩn manga của Kakashi.
+### 5. 10 Boss Akatsuki (3 Phase), Drop 10 Nhẫn & DNA (GĐ 8 — Mới nhất)
+
+| Boss | Định danh | HP | Nhẫn Akatsuki (100%) | Rơi hiếm / Linh hồn Edo |
+| :--- | :--- | :---: | :--- | :--- |
+| **Pain (Thiên Đạo)** | `naruto:akatsuki_pain` | `520` | `ring_rei` (Linh) | `ancient_rinnegan` (15%) · `edo_nagato` |
+| **Konan** | `naruto:akatsuki_konan` | `380` | `ring_byaku` (Bạch) | `paper_bomb` ×6 · `edo_nagato` |
+| **Itachi Uchiha** | `naruto:akatsuki_itachi` | `480` | `ring_shu` (Chu) | `blood_eye_essence` (30%) · `edo_itachi` |
+| **Kisame Hoshigaki** | `naruto:akatsuki_kisame` | `460` | `ring_nan` (Nam) | `samehada` (22%) · `edo_kisame` |
+| **Deidara** | `naruto:akatsuki_deidara` | `360` | `ring_sei` (Thanh) | `paper_bomb` ×8 · `edo_deidara` |
+| **Sasori (Xích Sa)** | `naruto:akatsuki_sasori` | `400` | `ring_gyoku` (Ngọc) | `sasori_poison_flask` (75%) · `edo_sasori` |
+| **Hidan** | `naruto:akatsuki_hidan` | `420` | `ring_san` (Tam) | `hidan_scythe` (22%) · `edo_hidan` |
+| **Kakuzu** | `naruto:akatsuki_kakuzu` | `490` | `ring_hoku` (Bắc) | `ryo_coin_100` ×3 · `edo_kakuzu` |
+| **Zetsu (Hắc & Bạch)** | `naruto:akatsuki_zetsu` | `340` | `ring_gen` (Huyền) | `dna_sample` ×2 · `edo_zetsu` |
+| **Obito (Tobi)** | `naruto:akatsuki_obito` | `500` | `ring_ku` (Không) | `obito_mask` (25%) · `edo_madara` |
+
+> Toàn bộ 10 Boss tự động chuyển **Phase 2 (`≤65% HP`)** và **Phase 3 (`≤32% HP`)** với tuyệt kỹ riêng (kéo/đẩy Pain, bom giấy Konan, Amaterasu/Susanoo Itachi, rút Chakra Samehada Kisame, phản đòn Jashin Hidan, tự hồi Kakuzu/Hidan, triệu hồi White Zetsu của Zetsu, Kamui hư vô 1.2s Obito). Tất cả 18 thực thể đều có **model `.geo.json` điêu khắc riêng** và **skin HD `256×256` PNG**.
 
 ---
 
@@ -71,15 +86,15 @@ Các gói phát hành sẵn nằm trong thư mục `public/downloads/`:
 
 | Tệp | Dung lượng | Mục đích |
 | :--- | :---: | :--- |
-| `naruto_shippuden_bedrock_26_10_v1_11_0.mcaddon` | `881 KB` | **Khuyên dùng** — Gói gộp tự nhập cả BP + RP |
-| `naruto_shippuden_bp_v1_11_0.mcpack` | `233 KB` | Gói Behavior Pack tách rời |
-| `naruto_shippuden_rp_v1_11_0.mcpack` | `640 KB` | Gói Resource Pack tách rời |
-| `naruto_shippuden_bedrock_26_10_v1_11_0_source.zip` | `883 KB` | Toàn bộ mã nguồn add-on |
+| `naruto_shippuden_bedrock_26_10_v1_12_0.mcaddon` | `961 KB` | **Khuyên dùng** — Gói gộp tự nhập cả BP + RP |
+| `naruto_shippuden_bp_v1_12_0.mcpack` | `258 KB` | Gói Behavior Pack tách rời |
+| `naruto_shippuden_rp_v1_12_0.mcpack` | `695 KB` | Gói Resource Pack tách rời |
+| `naruto_shippuden_bedrock_26_10_v1_12_0_source.zip` | `963 KB` | Toàn bộ mã nguồn add-on |
 
 ### Hướng dẫn cài đặt (Mobile / Windows / Console)
 1. **Dọn cache bản cũ (nếu có)**: Mở Minecraft → *Settings* → *Storage* → xóa gói Naruto Shippuden phiên bản cũ.
-2. **Nhập add-on**: Mở trực tiếp file `naruto_shippuden_bedrock_26_10_v1_11_0.mcaddon` (hoặc cài lần lượt hai file `.mcpack` BP và RP).
-3. **Kích hoạt trong thế giới**: Vào cài đặt World → bật cả **Behavior Pack `[1.11.0]`** và **Resource Pack `[1.11.0]`** (giữ nguyên UUID và Dynamic Property keys cũ nên tương thích lưu trữ từ bản trước).
+2. **Nhập add-on**: Mở trực tiếp file `naruto_shippuden_bedrock_26_10_v1_12_0.mcaddon` (hoặc cài lần lượt hai file `.mcpack` BP và RP).
+3. **Kích hoạt trong thế giới**: Vào cài đặt World → bật cả **Behavior Pack `[1.12.0]`** và **Resource Pack `[1.12.0]`** (giữ nguyên UUID và Dynamic Property keys cũ nên tương thích lưu trữ từ bản trước).
 4. **Yêu cầu phiên bản**: Minecraft Bedrock **26.10** trở lên (`min_engine_version: [1, 26, 10]`).
 
 ---
@@ -88,6 +103,10 @@ Các gói phát hành sẵn nằm trong thư mục `public/downloads/`:
 
 | Lệnh | Công dụng |
 | :--- | :--- |
+| `/scriptevent naruto:akatsuki_spawn pain` | Triệu hồi Boss Akatsuki (`pain`..`obito`, `all` hoặc `random`) |
+| `/scriptevent naruto:akatsuki_phase 3` | Ép Boss Akatsuki gần nhất chuyển ngay sang Phase `1`/`2`/`3` |
+| `/scriptevent naruto:akatsuki_kill_all` | Dọn sạch Boss Akatsuki đang hoạt động |
+| `/scriptevent naruto:akatsuki_reset` | Đặt lại tiến độ hạ 10 Boss Akatsuki về `0/10` |
 | `/scriptevent naruto:phase7_spawn_npcs` | Triệu hồi đủ 6 NPC đồng minh Làng Lá quanh bạn |
 | `/scriptevent naruto:ryo_add 1000` | Cộng 1.000 Ryo để thử Shop Tenten & Ichiraku Ramen |
 | `/scriptevent naruto:quest_complete` | Hoàn tất ngay nhiệm vụ Rank D–S đang nhận |
@@ -113,9 +132,9 @@ Các gói phát hành sẵn nằm trong thư mục `public/downloads/`:
 | 4 | Quặng, Vũ khí, Thất Kiếm, Nhẫn Akatsuki & Giáp | ✅ Hoàn tất |
 | 5 | Engine Jutsu, 5 Nguyên tố & 26 chiêu cơ bản (+Combat v1.9) | ✅ Hoàn tất |
 | 6 | Huyết Kế, Susanoo 4 biến thể, Edo Tensei, Tiên Nhân & Bát Môn | ✅ Hoàn tất |
-| **7** | **6 NPC Đồng minh, Shop Ryo, Nhiệm vụ D–S, Kỳ thi & White Zetsu** | **🏁 Hiện tại (v1.11.0)** |
-| 8 | 10 Boss Akatsuki (3 Phase) & Drop DNA | ⏭️ Kế tiếp |
-| 9 | 9 Vĩ Thú (Bijuu) & Jinchuriki 3 cấp | 📋 Dự kiến |
+| 7 | 6 NPC Đồng minh, Shop Ryo, Nhiệm vụ D–S, Kỳ thi & White Zetsu | ✅ Hoàn tất |
+| **8** | **10 Boss Akatsuki (3 Phase) & Drop DNA** | **🏁 Hiện tại (v1.12.0)** |
+| 9 | 9 Vĩ Thú (Bijuu) & Jinchuriki 3 cấp | ⏭️ Kế tiếp |
 | 10 | Môi trường sinh động & 8 Thiên tai tự nhiên | 📋 Dự kiến |
 | 11 | Tích hợp công trình `.mcstructure` có sẵn | 📋 Dự kiến |
 | 12 | Model 3D nâng cao, Âm thanh & Đóng gói phát hành | 📋 Dự kiến |
@@ -132,7 +151,7 @@ Các gói phát hành sẵn nằm trong thư mục `public/downloads/`:
 │   └── HUONG_DAN_CAI_DAT.txt   # Hướng dẫn cài đặt & lệnh test nhanh tiếng Việt
 ├── history/
 │   ├── versions.json           # Chỉ mục lịch sử các phiên bản phát hành
-│   └── *.md                    # Ghi chú thay đổi chi tiết (v1.0.3 → v1.11.0)
+│   └── *.md                    # Ghi chú thay đổi chi tiết (v1.0.3 → v1.12.0)
 ├── public/
 │   ├── addon-assets/           # Tài nguyên trích xuất phục vụ web viewer 3D
 │   └── downloads/              # Gói phát hành .mcaddon, .mcpack & .zip
@@ -141,11 +160,11 @@ Các gói phát hành sẵn nằm trong thư mục `public/downloads/`:
 │   ├── data/                   # Dữ liệu catalog & bộ kiểm thử logic thuần
 │   └── utils/                  # Parser hình học Bedrock, voxel extruder & animation compiler
 └── tools/
-    ├── generate_entity_models.mjs  # Sinh 8 mô hình .geo.json điêu khắc + skin HD 256×256
-    ├── generate_phase7_skins.mjs   # Công cụ sinh skin NPC cơ bản
-    ├── fix_addon_animations.mjs    # Chuẩn hóa animation trong addon
-    ├── build_asset_index.mjs       # Quét BP/RP và tạo src/data/generatedAssets.json
-    └── package_addon.mjs           # Kiểm tra cú pháp JSON/import & đóng gói .mcaddon/.mcpack
+    ├── generate_akatsuki_models.mjs    # Sinh 10 model Boss Akatsuki .geo.json + skin HD 256×256
+    ├── generate_akatsuki_entities.mjs  # Sinh 10 entity BP/RP & loot table rơi Nhẫn + DNA
+    ├── generate_entity_models.mjs      # Sinh 8 mô hình NPC/Zetsu/Edo .geo.json + skin HD 256×256
+    ├── build_asset_index.mjs           # Quét BP/RP và tạo src/data/generatedAssets.json
+    └── package_addon.mjs               # Kiểm tra cú pháp JSON/import & đóng gói .mcaddon/.mcpack
 ```
 
 ---
@@ -178,7 +197,8 @@ node tools/package_addon.mjs            # Kiểm tra JSON/JS imports & xuất g�
 
 | Phiên bản | Ngày | Nội dung nổi bật |
 | :---: | :---: | :--- |
-| **`v1.11.0`** | 2026-12-31 | Giai đoạn 7 (Hoàn thiện): 6 NPC đồng minh Làng Lá, Shop Ryo, 12 Nhiệm vụ D–S, Kỳ thi Chunin/Jonin, White Zetsu, 8 model/skin HD `256×256` (dọn sạch Kakashi & băng trán chéo chuẩn manga) và 12 hoạt ảnh nhàn rỗi riêng (`199` clip · `16` controller) |
+| **`v1.12.0`** | 2026-12-31 | Giai đoạn 8: 10 Boss Akatsuki (3 Phase), 10 mô hình 3D điêu khắc + skin HD `256×256`, loot rơi 10 Nhẫn Akatsuki + DNA + đồ hiếm, tích hợp La bàn/Cuộn Triệu Hồi/HUD & mô phỏng web |
+| `v1.11.0` | 2026-12-31 | Giai đoạn 7 (Hoàn thiện): 6 NPC đồng minh Làng Lá, Shop Ryo, 12 Nhiệm vụ D–S, Kỳ thi Chunin/Jonin, White Zetsu, 8 model/skin HD `256×256` (dọn sạch Kakashi & băng trán chéo chuẩn manga) và 12 hoạt ảnh nhàn rỗi riêng (`199` clip · `16` controller) |
 | `v1.10.0` | 2026-12-28 | Giai đoạn 6: +26 nhẫn thuật (tổng 52), Huyết Kế, Susanoo 4 biến thể, Edo Tensei, Tiên Nhân & Bát Môn |
 | `v1.9.0` | 2026-12-28 | Giai đoạn 4–5: Combat 14 vũ khí, 78 vật phẩm, 51 attachable & bộ animation nền tảng |
 | `v1.4.0` | 2026-12-28 | Đồng bộ mã nguồn nền tảng v4 |

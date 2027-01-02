@@ -11,17 +11,17 @@
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
             { "swim": "q.is_swimming" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.1" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.12" },
             { "sneak_walk": "q.is_sneaking && q.ground_speed > 0.08" },
             { "sneak": "q.is_sneaking" },
-            { "normal_run": "q.is_sprinting && q.ground_speed > 0.2" },
-            { "walk": "q.ground_speed > 0.1" },
-            { "idle_alert": "q.anim_time >= 5.5 && math.mod(math.floor(q.life_time), 3) == 0" },
-            { "idle_seal": "q.anim_time >= 5.5 && math.mod(math.floor(q.life_time), 3) == 1" },
-            { "idle_stretch": "q.anim_time >= 5.5 && math.mod(math.floor(q.life_time), 3) == 2" }
+            { "normal_run": "(q.is_sprinting && q.ground_speed > 0.20) || q.ground_speed > 0.34" },
+            { "walk": "q.ground_speed > 0.12" },
+            { "idle_alert": "q.anim_time >= 6.0 && math.mod(math.floor(q.life_time), 3) == 0" },
+            { "idle_seal": "q.anim_time >= 6.0 && math.mod(math.floor(q.life_time), 3) == 1" },
+            { "idle_stretch": "q.anim_time >= 6.0 && math.mod(math.floor(q.life_time), 3) == 2" }
           ],
-          "blend_transition": 0.15
+          "blend_transition": 0.18
         },
         "idle_alert": {
           "animations": ["naruto_idle_alert"],
@@ -30,15 +30,15 @@
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
             { "swim": "q.is_swimming" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.1" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.12" },
             { "sneak_walk": "q.is_sneaking && q.ground_speed > 0.08" },
             { "sneak": "q.is_sneaking" },
-            { "normal_run": "q.is_sprinting && q.ground_speed > 0.2" },
-            { "walk": "q.ground_speed > 0.1" },
-            { "idle": "q.all_animations_finished" }
+            { "normal_run": "(q.is_sprinting && q.ground_speed > 0.20) || q.ground_speed > 0.34" },
+            { "walk": "q.ground_speed > 0.12" },
+            { "idle": "q.all_animations_finished || q.anim_time >= 3.4" }
           ],
-          "blend_transition": 0.18
+          "blend_transition": 0.2
         },
         "idle_seal": {
           "animations": ["naruto_idle_seal"],
@@ -47,15 +47,15 @@
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
             { "swim": "q.is_swimming" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.1" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.12" },
             { "sneak_walk": "q.is_sneaking && q.ground_speed > 0.08" },
             { "sneak": "q.is_sneaking" },
-            { "normal_run": "q.is_sprinting && q.ground_speed > 0.2" },
-            { "walk": "q.ground_speed > 0.1" },
-            { "idle": "q.all_animations_finished" }
+            { "normal_run": "(q.is_sprinting && q.ground_speed > 0.20) || q.ground_speed > 0.34" },
+            { "walk": "q.ground_speed > 0.12" },
+            { "idle": "q.all_animations_finished || q.anim_time >= 3.2" }
           ],
-          "blend_transition": 0.18
+          "blend_transition": 0.2
         },
         "idle_stretch": {
           "animations": ["naruto_idle_stretch"],
@@ -64,15 +64,15 @@
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
             { "swim": "q.is_swimming" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.1" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.12" },
             { "sneak_walk": "q.is_sneaking && q.ground_speed > 0.08" },
             { "sneak": "q.is_sneaking" },
-            { "normal_run": "q.is_sprinting && q.ground_speed > 0.2" },
-            { "walk": "q.ground_speed > 0.1" },
-            { "idle": "q.all_animations_finished" }
+            { "normal_run": "(q.is_sprinting && q.ground_speed > 0.20) || q.ground_speed > 0.34" },
+            { "walk": "q.ground_speed > 0.12" },
+            { "idle": "q.all_animations_finished || q.anim_time >= 3.0" }
           ],
-          "blend_transition": 0.18
+          "blend_transition": 0.2
         },
         "walk": {
           "animations": ["naruto_walk"],
@@ -81,14 +81,14 @@
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
             { "swim": "q.is_swimming" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.1" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.12" },
             { "sneak_walk": "q.is_sneaking && q.ground_speed > 0.08" },
             { "sneak": "q.is_sneaking" },
-            { "normal_run": "q.is_sprinting && q.ground_speed > 0.2" },
-            { "idle": "q.ground_speed <= 0.1" }
+            { "normal_run": "(q.is_sprinting && q.ground_speed > 0.20) || q.ground_speed > 0.34" },
+            { "idle": "q.ground_speed <= 0.08" }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.16
         },
         "naruto_run": {
           "animations": ["naruto_run"],
@@ -97,14 +97,14 @@
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
             { "swim": "q.is_swimming" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.1" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.12" },
             { "sneak_walk": "q.is_sneaking && q.ground_speed > 0.08" },
             { "sneak": "q.is_sneaking" },
-            { "walk": "!q.is_sprinting && q.ground_speed > 0.1" },
-            { "idle": "q.ground_speed <= 0.1" }
+            { "walk": "!q.is_sprinting && q.ground_speed <= 0.30 && q.ground_speed > 0.08" },
+            { "idle": "q.ground_speed <= 0.08" }
           ],
-          "blend_transition": 0.15
+          "blend_transition": 0.16
         },
         "normal_run": {
           "animations": ["naruto_normal_run"],
@@ -113,14 +113,14 @@
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
             { "swim": "q.is_swimming" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.1" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.12" },
             { "sneak_walk": "q.is_sneaking && q.ground_speed > 0.08" },
             { "sneak": "q.is_sneaking" },
-            { "walk": "!q.is_sprinting && q.ground_speed > 0.1" },
-            { "idle": "q.ground_speed <= 0.1" }
+            { "walk": "!q.is_sprinting && q.ground_speed <= 0.30 && q.ground_speed > 0.08" },
+            { "idle": "q.ground_speed <= 0.08" }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.16
         },
         "sneak": {
           "animations": ["naruto_sneak"],
@@ -128,12 +128,12 @@
             { "sleep": "q.is_sleeping" },
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.1" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.12" },
             { "sneak_walk": "q.is_sneaking && q.ground_speed > 0.08" },
             { "idle": "!q.is_sneaking" }
           ],
-          "blend_transition": 0.1
+          "blend_transition": 0.12
         },
         "sneak_walk": {
           "animations": ["naruto_sneak_walk"],
@@ -141,13 +141,13 @@
             { "sleep": "q.is_sleeping" },
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.1" },
-            { "sneak": "q.is_sneaking && q.ground_speed <= 0.08" },
-            { "walk": "!q.is_sneaking && q.ground_speed > 0.1" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.12" },
+            { "sneak": "q.is_sneaking && q.ground_speed <= 0.05" },
+            { "walk": "!q.is_sneaking && q.ground_speed > 0.12" },
             { "idle": "!q.is_sneaking" }
           ],
-          "blend_transition": 0.1
+          "blend_transition": 0.12
         },
         "jump": {
           "animations": ["naruto_jump"],
@@ -155,10 +155,10 @@
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
             { "swim": "q.is_swimming" },
-            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.05" },
+            { "fall": "!q.is_on_ground && q.vertical_speed <= 0.04" },
             { "land": "q.is_on_ground" }
           ],
-          "blend_transition": 0.06
+          "blend_transition": 0.1
         },
         "fall": {
           "animations": ["naruto_fall"],
@@ -168,36 +168,36 @@
             { "swim": "q.is_swimming" },
             { "land": "q.is_on_ground" }
           ],
-          "blend_transition": 0.1
+          "blend_transition": 0.14
         },
         "land": {
           "animations": ["naruto_land"],
           "transitions": [
             { "glide": "q.is_gliding" },
             { "ride": "q.is_riding" },
-            { "jump": "!q.is_on_ground && q.vertical_speed > 0.1" },
-            { "normal_run": "(q.all_animations_finished || q.anim_time >= 0.18) && q.is_sprinting && q.ground_speed > 0.2" },
+            { "jump": "!q.is_on_ground && q.vertical_speed > 0.12" },
+            { "normal_run": "(q.all_animations_finished || q.anim_time >= 0.18) && ((q.is_sprinting && q.ground_speed > 0.20) || q.ground_speed > 0.34)" },
             { "sneak": "(q.all_animations_finished || q.anim_time >= 0.18) && q.is_sneaking" },
-            { "walk": "(q.all_animations_finished || q.anim_time >= 0.22) && q.ground_speed > 0.1" },
-            { "idle": "q.all_animations_finished" }
+            { "walk": "(q.all_animations_finished || q.anim_time >= 0.22) && q.ground_speed > 0.12" },
+            { "idle": "q.all_animations_finished || q.anim_time >= 0.4" }
           ],
-          "blend_transition": 0.06
+          "blend_transition": 0.1
         },
         "swim": {
           "animations": ["naruto_swim"],
           "transitions": [
-            { "idle": "!q.is_swimming && q.is_on_ground && q.ground_speed <= 0.1" },
-            { "walk": "!q.is_swimming && q.is_on_ground && q.ground_speed > 0.1" },
+            { "idle": "!q.is_swimming && q.is_on_ground && q.ground_speed <= 0.08" },
+            { "walk": "!q.is_swimming && q.is_on_ground && q.ground_speed > 0.12" },
             { "jump": "!q.is_swimming && !q.is_on_ground" }
           ],
-          "blend_transition": 0.15
+          "blend_transition": 0.16
         },
         "ride": {
           "animations": ["naruto_ride"],
           "transitions": [
             { "idle": "!q.is_riding" }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.14
         },
         "glide": {
           "animations": ["naruto_glide"],
@@ -205,14 +205,14 @@
             { "land": "!q.is_gliding && q.is_on_ground" },
             { "fall": "!q.is_gliding && !q.is_on_ground" }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.14
         },
         "sleep": {
           "animations": ["naruto_sleep"],
           "transitions": [
             { "idle": "!q.is_sleeping" }
           ],
-          "blend_transition": 0.15
+          "blend_transition": 0.16
         }
       }
     },
@@ -224,15 +224,17 @@
             { "hurt": "q.hurt_time > 0" },
             { "block": "q.is_blocking" },
             { "use_cast": "q.is_using_item" },
-            { "attack": "v.attack_time > 0.0 && q.get_equipped_item_name != 'samehada' && q.get_equipped_item_name != 'kubikiribocho' && q.get_equipped_item_name != 'shibuki' && q.get_equipped_item_name != 'kusanagi' && q.get_equipped_item_name != 'nuibari' && q.get_equipped_item_name != 'bone_sword' && q.get_equipped_item_name != 'kiba_blade' && q.get_equipped_item_name != 'hiramekarei' && q.get_equipped_item_name != 'kabutowari' && q.get_equipped_item_name != 'hidan_scythe' && q.get_equipped_item_name != 'gunbai' && q.get_equipped_item_name != 'kunai' && q.get_equipped_item_name != 'chakra_kunai' && q.get_equipped_item_name != 'kunai_hiraishin'" }
-          ]
+            { "attack": "v.attack_time > 0.0 && !q.is_item_name_any('slot.weapon.mainhand', 0, 'naruto:samehada', 'naruto:kubikiribocho', 'naruto:shibuki', 'naruto:kusanagi', 'naruto:nuibari', 'naruto:bone_sword', 'naruto:kiba_blade', 'naruto:hiramekarei', 'naruto:kabutowari', 'naruto:hidan_scythe', 'naruto:gunbai', 'naruto:kunai', 'naruto:chakra_kunai', 'naruto:kunai_hiraishin')" }
+          ],
+          "blend_transition": 0.08
         },
         "attack": {
           "animations": ["naruto_attack"],
           "transitions": [
             { "hurt": "q.hurt_time > 0" },
-            { "none": "v.attack_time <= 0.0 && q.all_animations_finished" }
-          ]
+            { "none": "(v.attack_time <= 0.0 && q.all_animations_finished) || q.anim_time >= 0.42" }
+          ],
+          "blend_transition": 0.08
         },
         "block": {
           "animations": ["naruto_block"],
@@ -240,7 +242,7 @@
             { "hurt": "q.hurt_time > 0" },
             { "none": "!q.is_blocking" }
           ],
-          "blend_transition": 0.08
+          "blend_transition": 0.1
         },
         "use_cast": {
           "animations": ["naruto_use_cast"],
@@ -248,13 +250,14 @@
             { "hurt": "q.hurt_time > 0" },
             { "none": "!q.is_using_item" }
           ],
-          "blend_transition": 0.08
+          "blend_transition": 0.1
         },
         "hurt": {
           "animations": ["naruto_hurt"],
           "transitions": [
-            { "none": "q.hurt_time <= 0 && q.all_animations_finished" }
-          ]
+            { "none": "(q.hurt_time <= 0 && q.all_animations_finished) || q.anim_time >= 0.36" }
+          ],
+          "blend_transition": 0.08
         }
       }
     }

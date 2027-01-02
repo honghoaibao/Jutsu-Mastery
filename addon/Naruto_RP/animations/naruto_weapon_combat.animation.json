@@ -4,7 +4,6 @@
     "animation.naruto_combat.samehada_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -176,16 +175,15 @@
     "animation.naruto_combat.samehada_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "10 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "10 + math.sin(q.anim_time * 360) * 1.6",
             "-7 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -230,7 +228,6 @@
     "animation.naruto_combat.samehada_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -1490,7 +1487,6 @@
     "animation.naruto_combat.kubikiribocho_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -1662,16 +1658,15 @@
     "animation.naruto_combat.kubikiribocho_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "10 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "10 + math.sin(q.anim_time * 360) * 1.6",
             "-8 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -1716,7 +1711,6 @@
     "animation.naruto_combat.kubikiribocho_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -2729,7 +2723,6 @@
     "animation.naruto_combat.shibuki_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -2901,16 +2894,15 @@
     "animation.naruto_combat.shibuki_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "9 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "9 + math.sin(q.anim_time * 360) * 1.6",
             "-6 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -2955,7 +2947,6 @@
     "animation.naruto_combat.shibuki_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -4215,7 +4206,6 @@
     "animation.naruto_combat.kusanagi_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -4387,16 +4377,15 @@
     "animation.naruto_combat.kusanagi_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "8 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "8 + math.sin(q.anim_time * 360) * 1.6",
             "-7 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -4441,7 +4430,6 @@
     "animation.naruto_combat.kusanagi_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -5888,7 +5876,6 @@
     "animation.naruto_combat.nuibari_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -6060,16 +6047,15 @@
     "animation.naruto_combat.nuibari_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "9 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "9 + math.sin(q.anim_time * 360) * 1.6",
             "-8 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -6114,7 +6100,6 @@
     "animation.naruto_combat.nuibari_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -7576,7 +7561,6 @@
     "animation.naruto_combat.bone_sword_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -7748,16 +7732,15 @@
     "animation.naruto_combat.bone_sword_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "10 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "10 + math.sin(q.anim_time * 360) * 1.6",
             "-7 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -7802,7 +7785,6 @@
     "animation.naruto_combat.bone_sword_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -9062,7 +9044,6 @@
     "animation.naruto_combat.kiba_blade_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -9234,16 +9215,15 @@
     "animation.naruto_combat.kiba_blade_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "10 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "10 + math.sin(q.anim_time * 360) * 1.6",
             "0 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -9288,7 +9268,6 @@
     "animation.naruto_combat.kiba_blade_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -10847,7 +10826,6 @@
     "animation.naruto_combat.hiramekarei_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -11019,16 +10997,15 @@
     "animation.naruto_combat.hiramekarei_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "9 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "9 + math.sin(q.anim_time * 360) * 1.6",
             "0 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -11073,7 +11050,6 @@
     "animation.naruto_combat.hiramekarei_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -12243,7 +12219,6 @@
     "animation.naruto_combat.kabutowari_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -12415,16 +12390,15 @@
     "animation.naruto_combat.kabutowari_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "8 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "8 + math.sin(q.anim_time * 360) * 1.6",
             "-6 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -12469,7 +12443,6 @@
     "animation.naruto_combat.kabutowari_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -13946,7 +13919,6 @@
     "animation.naruto_combat.hidan_scythe_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -14118,16 +14090,15 @@
     "animation.naruto_combat.hidan_scythe_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "10 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "10 + math.sin(q.anim_time * 360) * 1.6",
             "-8 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -14172,7 +14143,6 @@
     "animation.naruto_combat.hidan_scythe_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -15432,7 +15402,6 @@
     "animation.naruto_combat.gunbai_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -15604,16 +15573,15 @@
     "animation.naruto_combat.gunbai_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "8 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "8 + math.sin(q.anim_time * 360) * 1.6",
             "-7 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -15658,7 +15626,6 @@
     "animation.naruto_combat.gunbai_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -16873,7 +16840,6 @@
     "animation.naruto_combat.kunai_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -17045,16 +17011,15 @@
     "animation.naruto_combat.kunai_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "8 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "8 + math.sin(q.anim_time * 360) * 1.6",
             "-5 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -17099,7 +17064,6 @@
     "animation.naruto_combat.kunai_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -18299,7 +18263,6 @@
     "animation.naruto_combat.chakra_kunai_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -18471,16 +18434,15 @@
     "animation.naruto_combat.chakra_kunai_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "9 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "9 + math.sin(q.anim_time * 360) * 1.6",
             "-5 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -18525,7 +18487,6 @@
     "animation.naruto_combat.chakra_kunai_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -19987,7 +19948,6 @@
     "animation.naruto_combat.kunai_hiraishin_idle": {
       "loop": true,
       "animation_length": 2.2,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
@@ -20159,16 +20119,15 @@
     "animation.naruto_combat.kunai_hiraishin_walk": {
       "loop": true,
       "animation_length": 1,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": [
             0,
-            "-0.22 + math.abs(math.sin(q.anim_time * 360)) * 0.34",
+            "-0.22 + math.sin(q.anim_time * 360) * 0.34",
             0
           ],
           "rotation": [
-            "9 + math.abs(math.sin(q.anim_time * 360)) * 1.6",
+            "9 + math.sin(q.anim_time * 360) * 1.6",
             "-5 + math.sin(q.anim_time * 360) * 4.5",
             0
           ]
@@ -20213,7 +20172,6 @@
     "animation.naruto_combat.kunai_hiraishin_sprint": {
       "loop": true,
       "animation_length": 0.56,
-      "override_previous_animation": true,
       "bones": {
         "waist": {
           "position": {
